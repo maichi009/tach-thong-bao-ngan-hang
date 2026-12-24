@@ -591,39 +591,62 @@ function suaND(td,r){
   anh.onclick=async()=>{
     if(mode) setMode('');
     await document.fonts.ready;
-    const bang=$('bang'),wrap=bang.parentNode;wrap.scrollTop=wrap.scrollLeft=0;
-    const goc=bang.getBoundingClientRect(),w=Math.ceil(goc.width),h=Math.ceil(goc.height);
-    const tl=Math.min(2,30000/h,Math.sqrt(40e6/(w*h)));
-    const cv=document.createElement('canvas');cv.width=w*tl;cv.height=h*tl;
-    const g=cv.getContext('2d');g.scale(tl,tl);g.fillStyle='#fff';g.fillRect(0,0,w,h);
-    for(const c of bang.querySelectorAll('th,td')){
-      const o=c.getBoundingClientRect(),st=getComputedStyle(c),x=o.left-goc.left,y=o.top-goc.top;
-      const nen=st.backgroundColor;
-      if(nen!=='rgba(0, 0, 0, 0)'){g.fillStyle=nen;g.fillRect(x,y,o.width,o.height)}
-      else{const n=getComputedStyle(wrap).backgroundColor;g.fillStyle=n;g.fillRect(x,y,o.width,o.height)}
-      g.strokeStyle='#9bb4cc';g.strokeRect(x,y,o.width,o.height);
-      g.font=`${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;g.fillStyle=st.color;g.textBaseline='middle';
-      const rong=o.width-12,dong=[''];
-      for(const tu of c.textContent.trim().split(/\s+/)){
-        const thu=(dong.at(-1)+' '+tu).trim();
-        if(dong.at(-1)&&g.measureText(thu).width>rong+1) dong.push(tu); else dong[dong.length-1]=thu;
-      }
-      const cao=parseFloat(st.fontSize)*1.4,can=st.textAlign;
-      g.textAlign=can==='center'?'center':can==='right'?'right':'left';
-      const tx=can==='center'?x+o.width/2:can==='right'?x+o.width-7:x+7;
-      dong.forEach((d,i)=>g.fillText(d,tx,y+o.height/2+(i-(dong.length-1)/2)*cao,rong));
+    const nhom=[];let ngay=null;
+    for(const tr of $('rows').rows){
+      if(tr.className==='d') ngay=tr;
+      else if(tr.querySelector('.c1')) nhom.push({ngay,rows:[tr]});
+      else nhom.at(-1).rows.push(tr);
     }
-    const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));
-    if(!blob){$('msg').textContent='Bảng quá dài, hãy lọc bớt rồi xuất lại.';return}
-    const ten=(cds.find(c=>c.id===cur)?.ten||'bang').replace(/[\\/:*?"<>|]/g,' ')+'.png';
-    try{
-      const tai=window.claude?.use?await window.claude.use('downloads'):null;
-      if(tai) await tai.save({filename:ten,data:blob});
-      else{
-        const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ten;document.body.append(a);a.click();a.remove();
+    if(!nhom.length){$('msg').textContent='Chưa có hàng nào để xuất.';return}
+    const trang=[[]];let so=0;
+    for(const x of nhom){
+      if(so&&so+x.rows.length>30){trang.push([]);so=0}
+      trang.at(-1).push(x);so+=x.rows.length;
+    }
+    let i=0;
+    for(const ds of trang){
+      i++;
+      const hop=document.createElement('div');hop.className='wrap';
+      hop.style.cssText='position:absolute;left:-99999px;top:0;width:1000px;overflow:visible;max-height:none';
+      const bang=$('bang').cloneNode(false);bang.style.cssText='width:1000px;min-width:0;table-layout:auto';
+      bang.append($('bang').tHead.cloneNode(true));
+      for(const th of bang.querySelectorAll('th')) th.style.cssText='width:auto;position:static';
+      const than=bang.createTBody();let truoc=null;
+      for(const x of ds){
+        if(x.ngay!==truoc){truoc=x.ngay;than.append(truoc.cloneNode(true))}
+        for(const tr of x.rows) than.append(tr.cloneNode(true));
       }
-      $('msg').textContent='Đã xuất ảnh các hàng đang hiện.';
-    }catch(e){$('msg').textContent='Chưa lưu được ảnh. Hãy thử lại.'}
+      for(const td of bang.querySelectorAll('td')) td.style.cssText='min-width:0;padding:3px 7px;white-space:'+(td.matches('.c1,.c5')?'nowrap':'normal');
+      hop.append(bang);document.body.append(hop);
+      const goc=bang.getBoundingClientRect(),w=goc.width,h=goc.height;
+      const cv=document.createElement('canvas');cv.width=1654;cv.height=2339;
+      const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+      const tl=Math.min((cv.width-80)/w,(cv.height-80)/h);
+      g.translate((cv.width-w*tl)/2,40);g.scale(tl,tl);
+      for(const c of bang.querySelectorAll('th,td')){
+        const o=c.getBoundingClientRect(),st=getComputedStyle(c),x=o.left-goc.left,y=o.top-goc.top;
+        if(st.backgroundColor!=='rgba(0, 0, 0, 0)'){g.fillStyle=st.backgroundColor;g.fillRect(x,y,o.width,o.height)}
+        g.strokeStyle='#7f9bb8';g.strokeRect(x,y,o.width,o.height);
+        g.font=`${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;g.textBaseline='middle';
+        g.fillStyle=st.backgroundColor==='rgba(0, 0, 0, 0)'?'#1d2f45':st.color;
+        const rong=o.width-12,dong=[''];
+        for(const tu of c.textContent.trim().split(/\s+/)){
+          const thu=(dong.at(-1)+' '+tu).trim();
+          if(dong.at(-1)&&g.measureText(thu).width>rong+1) dong.push(tu); else dong[dong.length-1]=thu;
+        }
+        const cao=parseFloat(st.fontSize)*1.35,can=st.textAlign;
+        g.textAlign=can==='center'?'center':can==='right'?'right':'left';
+        const tx=can==='center'?x+o.width/2:can==='right'?x+o.width-7:x+7;
+        dong.forEach((d,j)=>g.fillText(d,tx,y+o.height/2+(j-(dong.length-1)/2)*cao,rong));
+      }
+      hop.remove();
+      const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));
+      const ten=(cds.find(c=>c.id===cur)?.ten||'bang').replace(/[\\/:*?"<>|]/g,' ')+' - trang '+i+'.png';
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ten;document.body.append(a);a.click();a.remove();
+      $('msg').textContent=`Đang xuất ảnh ${i}/${trang.length}...`;
+      await new Promise(ok=>setTimeout(ok,600));
+    }
+    $('msg').textContent=`Đã xuất ${trang.length} ảnh A4.`;
   };
 }
 </script></body></html>
