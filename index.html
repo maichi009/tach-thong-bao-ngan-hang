@@ -98,7 +98,7 @@ Nội dung: Nguyen Van A chuyen khoan"></textarea><div class="row">
 </div><details id="ds"><summary>Danh sách tên lớp</summary>
 <p>Mỗi dòng một lớp. Nếu phụ huynh hay viết kiểu khác, thêm sau dấu =, ví dụ: Nghĩa Sĩ 1A = nghia sy 1a, si 1a</p>
 <textarea id="cl" aria-label="Danh sách tên lớp" placeholder="Ấu Nhi 1A&#10;Thiếu Nhi 1B&#10;Chiên Con 3A"></textarea>
-<div class="row"><button id="luu">Lưu danh sách lớp</button></div></details></section><section id="p-sua" hidden><div class="row" id="bar"><button data-mode="gop">Gộp hàng</button><button data-mode="them">Thêm hàng</button><button data-mode="xoa">Xóa hàng</button><button id="undo">Hoàn tác</button><button id="all" hidden>Chọn tất cả</button><button class="p" id="ok" hidden>Lưu</button><button id="huy" hidden>Hủy</button></div></section><section id="p-dd" hidden><div class="row"><select id="font" aria-label="Phông chữ"><option value="'Nunito'">Nunito (mềm)</option><option value="'Be Vietnam Pro'">Be Vietnam Pro</option><option value="'Times New Roman'">Times New Roman</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Verdana">Verdana</option></select><button id="nho">A− Thu nhỏ</button><button id="to">A+ Phóng to</button><select id="col" aria-label="Cột cần chỉnh"><option value="">Cả bảng</option><option value="0">Cột STT</option><option value="1">Cột Thời gian</option><option value="2">Cột Nội dung</option><option value="3">Cột Tên</option><option value="4">Cột Lớp</option><option value="5">Cột Số tiền</option></select><button data-al="left">Căn trái</button><button data-al="center">Căn giữa</button><button data-al="right">Căn phải</button><button id="dam"><b>B</b> Đậm</button><button id="mot">Vừa chữ 1 hàng</button><button id="rong0">Độ rộng mặc định</button></div></section><section id="p-mau" hidden><div class="row"><label>Màu tiêu đề cột <input type="color" data-v="cot" value="#dcecfb"></label><label>Màu dòng ngày <input type="color" data-v="ngay" value="#cfe3f8"></label><label>Màu nền bảng <input type="color" data-v="nen" value="#ffffff"></label><button id="mau0">Màu mặc định</button></div></section><section id="p-thongke" hidden><div class="row"><label>Thống kê theo <select id="kieutk"><option value="ngay">Ngày</option><option value="lop">Lớp</option><option value="ca">Ngày và lớp</option></select></label></div><table id="tk"></table><small>Tính trên toàn bộ dữ liệu. Giao dịch nhiều người được chia đều số tiền cho từng người.</small></section><div class="row"><input id="q" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><select id="lop" aria-label="Lọc theo lớp"></select><strong id="sum"></strong></div><p id="msg" role="status"></p></header>
+<div class="row"><button id="luu">Lưu danh sách lớp</button></div></details></section><section id="p-sua" hidden><div class="row" id="bar"><button data-mode="gop">Gộp hàng</button><button data-mode="them">Thêm hàng</button><button data-mode="xoa">Xóa hàng</button><button id="undo">Hoàn tác</button><label id="slw" hidden>Số hàng thêm <input id="sl" type="number" min="1" max="30" value="1" inputmode="numeric" style="width:5rem"></label><button id="all" hidden>Chọn tất cả</button><button class="p" id="ok" hidden>Lưu</button><button id="huy" hidden>Hủy</button></div></section><section id="p-dd" hidden><div class="row"><select id="font" aria-label="Phông chữ"><option value="'Nunito'">Nunito (mềm)</option><option value="'Be Vietnam Pro'">Be Vietnam Pro</option><option value="'Times New Roman'">Times New Roman</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Verdana">Verdana</option></select><button id="nho">A− Thu nhỏ</button><button id="to">A+ Phóng to</button><select id="col" aria-label="Cột cần chỉnh"><option value="">Cả bảng</option><option value="0">Cột STT</option><option value="1">Cột Thời gian</option><option value="2">Cột Nội dung</option><option value="3">Cột Tên</option><option value="4">Cột Lớp</option><option value="5">Cột Số tiền</option></select><button data-al="left">Căn trái</button><button data-al="center">Căn giữa</button><button data-al="right">Căn phải</button><button id="dam"><b>B</b> Đậm</button><button id="mot">Vừa chữ 1 hàng</button><button id="rong0">Độ rộng mặc định</button></div></section><section id="p-mau" hidden><div class="row"><label>Màu tiêu đề cột <input type="color" data-v="cot" value="#dcecfb"></label><label>Màu dòng ngày <input type="color" data-v="ngay" value="#cfe3f8"></label><label>Màu nền bảng <input type="color" data-v="nen" value="#ffffff"></label><button id="mau0">Màu mặc định</button></div></section><section id="p-thongke" hidden><div class="row"><label>Thống kê theo <select id="kieutk"><option value="ngay">Ngày</option><option value="lop">Lớp</option><option value="ca">Ngày và lớp</option></select></label></div><table id="tk"></table><small>Tính trên toàn bộ dữ liệu. Giao dịch nhiều người được chia đều số tiền cho từng người.</small></section><div class="row"><input id="q" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><select id="lop" aria-label="Lọc theo lớp"></select><strong id="sum"></strong></div><p id="msg" role="status"></p></header>
 <style id="kc"></style>
 <div class="wrap" style="background:var(--nen,var(--card));color:var(--nen-chu,inherit)"><table id="bang"><thead><tr><th>STT</th><th>Thời gian</th><th>Nội dung chuyển khoản</th><th>Tên thánh, họ và tên</th><th>Lớp</th><th>Số tiền</th></tr></thead><tbody id="rows"></tbody></table></div>
 </main>
@@ -388,7 +388,7 @@ $('clr').onclick=()=>{
 };
 const HUONG={gop:'Tích ít nhất 2 hàng cần gộp rồi bấm Lưu.',them:'Tích hàng cần thêm một hàng bên dưới rồi bấm Lưu.',xoa:'Tích các hàng cần xóa rồi bấm Lưu.'};
 function setMode(m){
-  mode=m;$('all').hidden=!m;$('ok').hidden=$('huy').hidden=!m;
+  mode=m;$('slw').hidden=m!=='them';if(m==='them')$('sl').value=1;$('all').hidden=!m;$('ok').hidden=$('huy').hidden=!m;
   for(const b of document.querySelectorAll('[data-mode]'))b.classList.toggle('p',b.dataset.mode===m);
   $('msg').textContent=HUONG[m]||'';render();
 }
@@ -408,7 +408,8 @@ $('ok').onclick=()=>{
   if(sel.length<(mode==='gop'?2:1)){$('msg').textContent=HUONG[mode];return}
   snap();
   if(mode==='them'){
-    for(const c of sel)c.r.p.splice(c.r.p.indexOf(c.x)+1,0,{name:'',cls:'',k:1,m:1});
+    const so=Math.min(30,Math.max(1,parseInt($('sl').value)||1));
+    for(const c of sel)c.r.p.splice(c.r.p.indexOf(c.x)+1,0,...Array.from({length:so},()=>({name:'',cls:'',k:1,m:1})));
     $('q').value='';$('lop').value='';setMode('');$('msg').textContent='Đã thêm hàng.';scheduleSave(false);return;
   }
   if(mode==='xoa'){
@@ -599,55 +600,64 @@ function suaND(td,r){
       else nhom.at(-1).rows.push(tr);
     }
     if(!nhom.length){$('msg').textContent='Chưa có hàng nào để xuất.';return}
-    const trang=[[]];let so=0;
-    for(const x of nhom){
-      if(so&&so+x.rows.length>30){trang.push([]);so=0}
-      trang.at(-1).push(x);so+=x.rows.length;
+    const W=1654,H=2339,le=30,RONG=1000;
+    const web=[...$('bang').tHead.rows[0].cells].map(th=>th.getBoundingClientRect().width);
+    const tong=web.reduce((a,b)=>a+b,0),cot=web.map(v=>v*RONG/tong);
+    for(const [j,min] of [[0,45],[1,145],[5,90]]) if(cot[j]<min){cot[2]-=min-cot[j];cot[j]=min}
+    const tl=(W-2*le)/RONG,CAO=(H-2*le)/tl;
+    const dung=ds=>{
+      const hop=document.createElement('div');hop.className='wrap';
+      hop.style.cssText=`position:absolute;left:-99999px;top:0;width:${RONG}px;overflow:visible;max-height:none`;
+      const bang=$('bang').cloneNode(false);bang.style.cssText=`width:${RONG}px;min-width:0;table-layout:fixed`;
+      bang.append($('bang').tHead.cloneNode(true));
+      bang.querySelectorAll('th').forEach((th,j)=>th.style.cssText=`width:${cot[j]}px;position:static`);
+      const than=bang.createTBody(),vt=[];let truoc=null;
+      for(const x of ds){
+        let dn=null;
+        if(x.ngay!==truoc){truoc=x.ngay;dn=than.appendChild(truoc.cloneNode(true))}
+        vt.push({x,dn,rows:x.rows.map(tr=>than.appendChild(tr.cloneNode(true)))});
+      }
+      for(const td of bang.querySelectorAll('td')) td.style.cssText='min-width:0;padding:4px 7px;white-space:'+(td.matches('.c1,.c5')?'nowrap':'normal;overflow-wrap:anywhere');
+      hop.append(bang);document.body.append(hop);
+      return {hop,bang,vt};
+    };
+    // đo chiều cao thật rồi chia trang cho vừa A4 dọc
+    const thu=dung(nhom),caoHang=tr=>tr.getBoundingClientRect().height;
+    const dau=caoHang(thu.bang.tHead.rows[0]),caoNgay=new Map();
+    for(const v of thu.vt) if(v.dn) caoNgay.set(v.x.ngay,caoHang(v.dn));
+    const trang=[[]];let cao=dau,truoc=null;
+    for(const v of thu.vt){
+      const h=v.rows.reduce((s,tr)=>s+caoHang(tr),0);
+      let them=h+(v.x.ngay!==truoc?caoNgay.get(v.x.ngay):0);
+      if(trang.at(-1).length&&cao+them>CAO){trang.push([]);cao=dau;them=h+caoNgay.get(v.x.ngay)}
+      trang.at(-1).push(v.x);cao+=them;truoc=v.x.ngay;
     }
-    const rongWeb=[...$('bang').tHead.rows[0].cells].map(th=>th.getBoundingClientRect().width);
-    const tong=rongWeb.reduce((a,b)=>a+b,0);
+    thu.hop.remove();
     let i=0;
     for(const ds of trang){
       i++;
-      const hop=document.createElement('div');hop.className='wrap';
-      hop.style.cssText='position:absolute;left:-99999px;top:0;width:max-content;overflow:visible;max-height:none';
-      const bang=$('bang').cloneNode(false);bang.style.cssText=`width:${tong}px;min-width:0;table-layout:fixed`;
-      bang.append($('bang').tHead.cloneNode(true));
-      bang.querySelectorAll('th').forEach((th,j)=>th.style.cssText=`width:${rongWeb[j]}px;position:static`);
-      const than=bang.createTBody();let truoc=null;
-      for(const x of ds){
-        if(x.ngay!==truoc){truoc=x.ngay;than.append(truoc.cloneNode(true))}
-        for(const tr of x.rows) than.append(tr.cloneNode(true));
-      }
-      for(const td of bang.querySelectorAll('td')) td.style.cssText='min-width:0;padding:3px 7px;white-space:'+(td.matches('.c1,.c5')?'nowrap':'normal;overflow-wrap:anywhere');
-      hop.append(bang);document.body.append(hop);
-      let goc=bang.getBoundingClientRect();
-      const ngang=goc.width>goc.height,W=ngang?2339:1654,H=ngang?1654:2339,le=30,tiLe=(W-2*le)/(H-2*le);
-      if(goc.width/goc.height<tiLe){
-        const k=goc.height*tiLe/goc.width;bang.style.width=tong*k+'px';
-        bang.querySelectorAll('th').forEach((th,j)=>th.style.width=rongWeb[j]*k+'px');
-      }else if(than.rows.length>=20) bang.style.height=Math.floor(goc.width/tiLe)+'px';
-      goc=bang.getBoundingClientRect();
-      const w=goc.width,h=goc.height;
+      const {hop,bang}=dung(ds);
+      const goc=bang.getBoundingClientRect();
       const cv=document.createElement('canvas');cv.width=W;cv.height=H;
       const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
-      const tl=Math.min((W-2*le)/w,(H-2*le)/h);
-      g.translate((W-w*tl)/2,le);g.scale(tl,tl);
+      const tile=Math.min(tl,(H-2*le)/goc.height);
+      g.translate((W-goc.width*tile)/2,le);g.scale(tile,tile);
       for(const c of bang.querySelectorAll('th,td')){
         const o=c.getBoundingClientRect(),st=getComputedStyle(c),x=o.left-goc.left,y=o.top-goc.top;
-        if(st.backgroundColor!=='rgba(0, 0, 0, 0)'){g.fillStyle=st.backgroundColor;g.fillRect(x,y,o.width,o.height)}
+        const trong=st.backgroundColor==='rgba(0, 0, 0, 0)';
+        if(!trong){g.fillStyle=st.backgroundColor;g.fillRect(x,y,o.width,o.height)}
         g.strokeStyle='#7f9bb8';g.strokeRect(x,y,o.width,o.height);
         g.font=`${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;g.textBaseline='middle';
-        g.fillStyle=st.backgroundColor==='rgba(0, 0, 0, 0)'?'#1d2f45':st.color;
+        g.fillStyle=trong?'#1d2f45':st.color;
         const rong=o.width-12,dong=[''];
         for(const tu of c.textContent.trim().split(/\s+/)){
-          const thu=(dong.at(-1)+' '+tu).trim();
-          if(dong.at(-1)&&g.measureText(thu).width>rong+1) dong.push(tu); else dong[dong.length-1]=thu;
+          const thuDong=(dong.at(-1)+' '+tu).trim();
+          if(dong.at(-1)&&g.measureText(thuDong).width>rong+1) dong.push(tu); else dong[dong.length-1]=thuDong;
         }
-        const cao=parseFloat(st.fontSize)*1.35,can=st.textAlign;
+        const caoDong=parseFloat(st.fontSize)*1.35,can=st.textAlign;
         g.textAlign=can==='center'?'center':can==='right'?'right':'left';
         const tx=can==='center'?x+o.width/2:can==='right'?x+o.width-7:x+7;
-        dong.forEach((d,j)=>g.fillText(d,tx,y+o.height/2+(j-(dong.length-1)/2)*cao,rong));
+        dong.forEach((d,j)=>g.fillText(d,tx,y+o.height/2+(j-(dong.length-1)/2)*caoDong,rong));
       }
       hop.remove();
       const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));
@@ -656,7 +666,16 @@ function suaND(td,r){
       $('msg').textContent=`Đang xuất ảnh ${i}/${trang.length}...`;
       await new Promise(ok=>setTimeout(ok,600));
     }
-    $('msg').textContent=`Đã xuất ${trang.length} ảnh A4.`;
+    $('msg').textContent=`Đã xuất ${trang.length} ảnh A4 dọc.`;
   };
+}
+{
+  const nut=document.createElement('button'),dau=document.querySelector('header');
+  nut.style.cssText='align-self:flex-end;margin-bottom:.3rem;padding:.2rem .9rem;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid #f8cbdc;font-size:13px';
+  dau.before(nut);
+  let an=false;try{an=localStorage.getItem('anCongCu')==='1'}catch(e){}
+  const dat=()=>{dau.hidden=an;nut.textContent=an?'▼ Mở công cụ':'▲ Thu gọn công cụ'};
+  nut.onclick=()=>{an=!an;if(an&&mode)setMode('');try{localStorage.setItem('anCongCu',an?'1':'0')}catch(e){}dat()};
+  dat();
 }
 </script></body></html>
