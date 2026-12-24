@@ -253,9 +253,9 @@ function render(){
   const q=plain($('q').value.trim()),l=$('lop').value;
   $('rows').textContent='';
   let stt=0,day='',sum=0;
-  data.sort((a,b)=>key(a.t).localeCompare(key(b.t)));
+  data.sort((a,b)=>(window.moiTruoc?-1:1)*key(a.t).localeCompare(key(b.t)));
   for(const r of data){
-    const show=r.p.filter(x=>(!l||x.cls===l)&&plain(x.name).includes(q));
+    const show=r.p.filter(x=>(!l||x.cls===l)&&plain(x.name+' '+r.n).includes(q));
     if(!show.length) continue;
     const d=r.t.split(' ')[0];
     if(d!==day){day=d;const tr=$('rows').insertRow();tr.className='d';const o=cell(tr,'Ngày '+d);o.colSpan=6;
@@ -273,7 +273,7 @@ function render(){
         const ck=document.createElement('input');
         ck.type='checkbox';ck.r=r;ck.x=x;ck.setAttribute('aria-label','Chọn hàng '+stt);no.prepend(ck,' ');
       }
-      if(!i){cell(tr,r.t,k,'tg c1');cell(tr,r.n,k,'c2')}
+      if(!i){cell(tr,r.t,k,'tg c1');suaND(cell(tr,r.n,k,'c2'),r)}
       for(const f of ['name','cls']){
         const td=cell(tr,x[f],1,f==='name'?'c3':'c4');td.contentEditable='true';
         td.onblur=()=>{
@@ -570,4 +570,60 @@ onAuthStateChanged(auth,async user=>{
 });
 
 mo('nhap');
+function suaND(td,r){
+  td.contentEditable='true';
+  td.onblur=()=>{
+    const v=strip(td.textContent.trim());
+    if(v===r.n) return;
+    snap();r.src=[...(r.src||[]),r.t+'|'+r.n+'|'+r.a];r.n=v;
+    for(const x of r.p){x.k=1;x.m=1}
+    scheduleSave();setTimeout(render,150);
+  };
+}
+{
+  const hang=document.createElement('div');hang.className='row';
+  const sx=document.createElement('button'),anh=document.createElement('button'),xem=document.createElement('div');
+  sx.textContent='Ngày: cũ → mới';anh.textContent='Xuất ảnh';hang.append(sx,anh);
+  document.querySelector('header').append(hang,xem);
+  $('q').placeholder='Tìm theo tên hoặc nội dung';
+  sx.onclick=()=>{window.moiTruoc=!window.moiTruoc;sx.textContent=window.moiTruoc?'Ngày: mới → cũ':'Ngày: cũ → mới';render()};
+  render();
+  anh.onclick=async()=>{
+    if(mode) setMode('');
+    await document.fonts.ready;
+    const bang=$('bang'),wrap=bang.parentNode;wrap.scrollTop=wrap.scrollLeft=0;
+    const goc=bang.getBoundingClientRect(),w=Math.ceil(goc.width),h=Math.ceil(goc.height);
+    const tl=Math.min(2,30000/h,Math.sqrt(40e6/(w*h)));
+    const cv=document.createElement('canvas');cv.width=w*tl;cv.height=h*tl;
+    const g=cv.getContext('2d');g.scale(tl,tl);g.fillStyle='#fff';g.fillRect(0,0,w,h);
+    for(const c of bang.querySelectorAll('th,td')){
+      const o=c.getBoundingClientRect(),st=getComputedStyle(c),x=o.left-goc.left,y=o.top-goc.top;
+      const nen=st.backgroundColor;
+      if(nen!=='rgba(0, 0, 0, 0)'){g.fillStyle=nen;g.fillRect(x,y,o.width,o.height)}
+      else{const n=getComputedStyle(wrap).backgroundColor;g.fillStyle=n;g.fillRect(x,y,o.width,o.height)}
+      g.strokeStyle='#9bb4cc';g.strokeRect(x,y,o.width,o.height);
+      g.font=`${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;g.fillStyle=st.color;g.textBaseline='middle';
+      const rong=o.width-12,dong=[''];
+      for(const tu of c.textContent.trim().split(/\s+/)){
+        const thu=(dong.at(-1)+' '+tu).trim();
+        if(dong.at(-1)&&g.measureText(thu).width>rong+1) dong.push(tu); else dong[dong.length-1]=thu;
+      }
+      const cao=parseFloat(st.fontSize)*1.4,can=st.textAlign;
+      g.textAlign=can==='center'?'center':can==='right'?'right':'left';
+      const tx=can==='center'?x+o.width/2:can==='right'?x+o.width-7:x+7;
+      dong.forEach((d,i)=>g.fillText(d,tx,y+o.height/2+(i-(dong.length-1)/2)*cao,rong));
+    }
+    const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));
+    if(!blob){$('msg').textContent='Bảng quá dài, hãy lọc bớt rồi xuất lại.';return}
+    const ten=(cds.find(c=>c.id===cur)?.ten||'bang').replace(/[\\/:*?"<>|]/g,' ')+'.png';
+    try{
+      const tai=window.claude?.use?await window.claude.use('downloads'):null;
+      if(tai) await tai.save({filename:ten,data:blob});
+      else{
+        const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ten;document.body.append(a);a.click();a.remove();
+      }
+      $('msg').textContent='Đã xuất ảnh các hàng đang hiện.';
+    }catch(e){$('msg').textContent='Chưa lưu được ảnh. Hãy thử lại.'}
+  };
+}
 </script></body></html>
