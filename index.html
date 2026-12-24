@@ -125,7 +125,7 @@ const strip=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'
 const plain=s=>strip(s).toLowerCase();
 const title=s=>s.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
 const clean=s=>strip(s).trim().replace(/(?<=\S)[\s.;-]*\bCT\s+tu\s+\d.*$/i,'').replace(/^MBVCB(?:\.\d+)+\./i,'').replace(/^(?:CT\s*(?:DEN|DI)\b[\s:;-]*|(?=[A-Z0-9._\/-]*\d)[A-Z0-9._\/-]{8,}(?![A-Z0-9])[\s:;-]*)+/i,'');
-const zalo=n=>/chuyen (khoan|tien) nhanh qua zalo/i.test(n);
+const zalo=n=>{const x=plain(n).trim();return /chuyen (khoan|tien) nhanh qua zalo/.test(x)||(/chuyen (khoan|tien)( den)?[\s.\-\d]*$/.test(x)&&!/\b(ph|phu huynh|em|e|con|lop|ung)\b|au ?nhi|thieu ?nhi|chien ?con|nghia ?si/.test(x))};
 
 let currentUser=null;
 let hydrating=false;
@@ -228,7 +228,7 @@ function people(n){
   return found.length?found:[{name:'',cls}];
 }
 
-const refresh=()=>{data=data.map(r=>{const n=clean(r.n);return {...r,n,p:r.p?.some(x=>x.k)?r.p.map(x=>({...x,name:strip(x.name),cls:x.m?x.cls:(people(n)[r.p.indexOf(x)]?.cls??findClass(n))})):people(n).map((x,i)=>r.p?.[i]?.m?{...x,cls:r.p[i].cls,m:1}:x)}})};
+const refresh=()=>{data=data.map(r=>{const n=r.tayN||r.src?r.n:clean(r.n);return {...r,n,p:r.p?.some(x=>x.k)?r.p.map(x=>({...x,name:x.name,cls:x.m?x.cls:(people(n)[r.p.indexOf(x)]?.cls??findClass(n))})):people(n).map((x,i)=>r.p?.[i]?.m?{...x,cls:r.p[i].cls,m:1}:x)}})};
 
 function parse(s){
   return s.normalize('NFC').split(/(?=Thời gian\s*:)/i).map(b=>{
@@ -278,16 +278,17 @@ function render(){
         const td=cell(tr,x[f],1,f==='name'?'c3':'c4');td.contentEditable='true';
         td.onblur=()=>{
           let v=td.textContent.trim();
-          if(f==='name') v=strip(v);
+          
           if(v===x[f]) return;
           snap();
-          if(f==='cls'){x.cls=v;x.m=1}
+          if(f==='cls'){x.cls=v;x.m=1;x.tay=1}
           else{
             const names=v.split(';').map(s=>s.trim()).filter(Boolean);
             const at=r.p.indexOf(x);
             if(names.length) r.p.splice(at,1,...names.map(name=>({...x,name,k:1})));
             else if(r.p.length>1) r.p.splice(at,1);
             else x.name='';
+            for(const z of r.p) z.k=1;
           }
           scheduleSave(false);setTimeout(render,150);
         };
@@ -359,7 +360,7 @@ $('luu').onclick=()=>{
   snap();refresh();
   for(const r of data){
     const moi=people(r.n);
-    for(const x of r.p){const y=moi.find(v=>v.name&&plain(v.name)===plain(x.name));if(y){x.cls=y.cls;delete x.m}}
+    for(const x of r.p){const y=moi.find(v=>v.name&&plain(v.name)===plain(x.name));if(y&&!x.tay&&(!x.m||!x.cls))x.cls=y.cls}
   }
   render();$('ds').open=false;$('msg').textContent='Đã lưu danh sách lớp.';
   scheduleSave(true);
@@ -573,9 +574,9 @@ mo('nhap');
 function suaND(td,r){
   td.contentEditable='true';
   td.onblur=()=>{
-    const v=strip(td.textContent.trim());
+    const v=td.textContent.trim();
     if(v===r.n) return;
-    snap();r.src=[...(r.src||[]),r.t+'|'+r.n+'|'+r.a];r.n=v;
+    snap();r.src=[...(r.src||[]),r.t+'|'+r.n+'|'+r.a];r.n=v;r.tayN=1;
     for(const x of r.p){x.k=1;x.m=1}
     scheduleSave();setTimeout(render,150);
   };
