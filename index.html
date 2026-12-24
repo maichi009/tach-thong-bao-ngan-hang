@@ -100,7 +100,7 @@ Nội dung: Nguyen Van A chuyen khoan"></textarea><div class="row">
 <textarea id="cl" aria-label="Danh sách tên lớp" placeholder="Ấu Nhi 1A&#10;Thiếu Nhi 1B&#10;Chiên Con 3A"></textarea>
 <div class="row"><button id="luu">Lưu danh sách lớp</button></div></details></section><section id="p-sua" hidden><div class="row" id="bar"><button data-mode="gop">Gộp hàng</button><button data-mode="them">Thêm hàng</button><button data-mode="xoa">Xóa hàng</button><button id="undo">Hoàn tác</button><button id="all" hidden>Chọn tất cả</button><button class="p" id="ok" hidden>Lưu</button><button id="huy" hidden>Hủy</button></div></section><section id="p-dd" hidden><div class="row"><select id="font" aria-label="Phông chữ"><option value="'Nunito'">Nunito (mềm)</option><option value="'Be Vietnam Pro'">Be Vietnam Pro</option><option value="'Times New Roman'">Times New Roman</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Verdana">Verdana</option></select><button id="nho">A− Thu nhỏ</button><button id="to">A+ Phóng to</button><select id="col" aria-label="Cột cần chỉnh"><option value="">Cả bảng</option><option value="0">Cột STT</option><option value="1">Cột Thời gian</option><option value="2">Cột Nội dung</option><option value="3">Cột Tên</option><option value="4">Cột Lớp</option><option value="5">Cột Số tiền</option></select><button data-al="left">Căn trái</button><button data-al="center">Căn giữa</button><button data-al="right">Căn phải</button><button id="dam"><b>B</b> Đậm</button><button id="mot">Vừa chữ 1 hàng</button><button id="rong0">Độ rộng mặc định</button></div></section><section id="p-mau" hidden><div class="row"><label>Màu tiêu đề cột <input type="color" data-v="cot" value="#dcecfb"></label><label>Màu dòng ngày <input type="color" data-v="ngay" value="#cfe3f8"></label><label>Màu nền bảng <input type="color" data-v="nen" value="#ffffff"></label><button id="mau0">Màu mặc định</button></div></section><section id="p-thongke" hidden><div class="row"><label>Thống kê theo <select id="kieutk"><option value="ngay">Ngày</option><option value="lop">Lớp</option><option value="ca">Ngày và lớp</option></select></label></div><table id="tk"></table><small>Tính trên toàn bộ dữ liệu. Giao dịch nhiều người được chia đều số tiền cho từng người.</small></section><div class="row"><input id="q" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><select id="lop" aria-label="Lọc theo lớp"></select><strong id="sum"></strong></div><p id="msg" role="status"></p></header>
 <style id="kc"></style>
-<div class="wrap" style="background:var(--nen,var(--card));color:var(--nen-chu,inherit)"><table id="bang"><thead><tr><th>STT</th><th>Thời gian</th><th>Nội dung chuyển khoản</th><th>Tên</th><th>Lớp</th><th>Số tiền</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="wrap" style="background:var(--nen,var(--card));color:var(--nen-chu,inherit)"><table id="bang"><thead><tr><th>STT</th><th>Thời gian</th><th>Nội dung chuyển khoản</th><th>Tên thánh, họ và tên</th><th>Lớp</th><th>Số tiền</th></tr></thead><tbody id="rows"></tbody></table></div>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -603,26 +603,35 @@ function suaND(td,r){
       if(so&&so+x.rows.length>30){trang.push([]);so=0}
       trang.at(-1).push(x);so+=x.rows.length;
     }
+    const rongWeb=[...$('bang').tHead.rows[0].cells].map(th=>th.getBoundingClientRect().width);
+    const tong=rongWeb.reduce((a,b)=>a+b,0);
     let i=0;
     for(const ds of trang){
       i++;
       const hop=document.createElement('div');hop.className='wrap';
-      hop.style.cssText='position:absolute;left:-99999px;top:0;width:1000px;overflow:visible;max-height:none';
-      const bang=$('bang').cloneNode(false);bang.style.cssText='width:1000px;min-width:0;table-layout:auto';
+      hop.style.cssText='position:absolute;left:-99999px;top:0;width:max-content;overflow:visible;max-height:none';
+      const bang=$('bang').cloneNode(false);bang.style.cssText=`width:${tong}px;min-width:0;table-layout:fixed`;
       bang.append($('bang').tHead.cloneNode(true));
-      for(const th of bang.querySelectorAll('th')) th.style.cssText='width:auto;position:static';
+      bang.querySelectorAll('th').forEach((th,j)=>th.style.cssText=`width:${rongWeb[j]}px;position:static`);
       const than=bang.createTBody();let truoc=null;
       for(const x of ds){
         if(x.ngay!==truoc){truoc=x.ngay;than.append(truoc.cloneNode(true))}
         for(const tr of x.rows) than.append(tr.cloneNode(true));
       }
-      for(const td of bang.querySelectorAll('td')) td.style.cssText='min-width:0;padding:3px 7px;white-space:'+(td.matches('.c1,.c5')?'nowrap':'normal');
+      for(const td of bang.querySelectorAll('td')) td.style.cssText='min-width:0;padding:3px 7px;white-space:'+(td.matches('.c1,.c5')?'nowrap':'normal;overflow-wrap:anywhere');
       hop.append(bang);document.body.append(hop);
-      const goc=bang.getBoundingClientRect(),w=goc.width,h=goc.height;
-      const cv=document.createElement('canvas');cv.width=1654;cv.height=2339;
-      const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
-      const tl=Math.min((cv.width-80)/w,(cv.height-80)/h);
-      g.translate((cv.width-w*tl)/2,40);g.scale(tl,tl);
+      let goc=bang.getBoundingClientRect();
+      const ngang=goc.width>goc.height,W=ngang?2339:1654,H=ngang?1654:2339,le=30,tiLe=(W-2*le)/(H-2*le);
+      if(goc.width/goc.height<tiLe){
+        const k=goc.height*tiLe/goc.width;bang.style.width=tong*k+'px';
+        bang.querySelectorAll('th').forEach((th,j)=>th.style.width=rongWeb[j]*k+'px');
+      }else if(than.rows.length>=20) bang.style.height=Math.floor(goc.width/tiLe)+'px';
+      goc=bang.getBoundingClientRect();
+      const w=goc.width,h=goc.height;
+      const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+      const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
+      const tl=Math.min((W-2*le)/w,(H-2*le)/h);
+      g.translate((W-w*tl)/2,le);g.scale(tl,tl);
       for(const c of bang.querySelectorAll('th,td')){
         const o=c.getBoundingClientRect(),st=getComputedStyle(c),x=o.left-goc.left,y=o.top-goc.top;
         if(st.backgroundColor!=='rgba(0, 0, 0, 0)'){g.fillStyle=st.backgroundColor;g.fillRect(x,y,o.width,o.height)}
