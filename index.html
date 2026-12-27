@@ -745,4 +745,20 @@ function suaND(td,r){
   nut.onclick=()=>{an=!an;if(an&&mode)setMode('');try{localStorage.setItem('anCongCu',an?'1':'0')}catch(e){}dat()};
   dat();
 }
+{
+  const dau=document.querySelector('header'),thuGon=dau.previousElementSibling,loc=$('q').parentNode;
+  const hang=[...dau.querySelectorAll('button')].find(b=>b.textContent==='Xuất ảnh').parentNode,xem=hang.nextElementSibling;
+  const thanh=document.createElement('div');thanh.id='thanh';
+  thanh.append($('q'),$('lop'),$('sum'),...hang.children,luuNut,thuGon);
+  dau.before(thanh,xem,$('msg'));
+  loc.remove();hang.remove();
+  const st=document.createElement('style');
+  st.textContent=`#thanh{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-bottom:.4rem;font-size:14px}
+#thanh>*{margin:0!important;align-self:center!important}
+#thanh input,#thanh select,#thanh button{background:var(--card);color:var(--ink);border:1px solid #c5def5;border-radius:999px;padding:.3rem .8rem;font:inherit}
+#thanh>button:last-child{margin-left:auto!important;border-color:#f8cbdc}
+#q{width:15rem}
+main>.row{flex:none;margin:0 0 .4rem}`;
+  document.head.append(st);
+}
 </script></body></html>
