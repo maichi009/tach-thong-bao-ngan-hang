@@ -170,18 +170,23 @@ async function persistCampaign(cid=cur){
   setStatus(`Đang lưu chiến dịch (${currentUser.email})...`);
   try{
     const camp=cds.find(c=>c.id===cid);
+    const gui=JSON.stringify(rows);
     await setDoc(campaignRef(cid),{id:cid,ten:camp?.ten||'Chiến dịch',data:rows,updatedAt:serverTimestamp()});
+    if(JSON.stringify(campaignData[cid]||[])===gui) writeCache('pend_'+cid,0);
     setStatus(`Đã đồng bộ Firestore · ${currentUser.email}`);
   }catch(e){
     setStatus('Lỗi lưu chiến dịch Firestore');
     $('msg').textContent='Không lưu được dữ liệu lên Firestore: '+e.message;
+    return false;
   }
+  return true;
 }
 
 function scheduleSave(includeConfig=false){
   if(!currentUser||hydrating) return;
   campaignData[cur]=data;
   writeCache('camp_'+cur,data);
+  if(!includeConfig){writeCache('pend_'+cur,1);soDoi++;veLuu()}
   if(includeConfig) writeCache('config',{lop:list,mau,kieu,cds,cur});
   clearTimeout(saveTimer);
   saveTimer=setTimeout(async()=>{
@@ -523,8 +528,8 @@ async function loadFromFirestore(user){
       campaignData[d.id]=Array.isArray(val.data)?val.data:[];
     });
     for(const c of cds){
-      if(!Array.isArray(campaignData[c.id])){
-        campaignData[c.id]=readCache('camp_'+c.id,[]);
+      if(!Array.isArray(campaignData[c.id])||readCache('pend_'+c.id,0)){
+        campaignData[c.id]=readCache('camp_'+c.id,campaignData[c.id]||[]);
       }
     }
 
@@ -539,6 +544,7 @@ async function loadFromFirestore(user){
   }finally{
     hydrating=false;
   }
+  for(const c of cds) if(readCache('pend_'+c.id,0)) persistCampaign(c.id);
 }
 
 $('login-form').onsubmit=async e=>{
@@ -571,6 +577,32 @@ onAuthStateChanged(auth,async user=>{
   await loadFromFirestore(user);
 });
 
+let soDoi=0;
+const luuNut=document.createElement('button');
+luuNut.hidden=true;
+luuNut.style.cssText='align-self:flex-end;margin-bottom:.3rem;padding:.35rem 1.1rem;border-radius:999px;background:#f8cbdc;color:#5a2740;border:0;font-weight:700';
+document.querySelector('header').before(luuNut);
+function veLuu(){luuNut.hidden=!soDoi;luuNut.textContent=`💾 Lưu (${soDoi} thay đổi)`}
+function bao(t){
+  const d=document.createElement('div');d.textContent=t;d.setAttribute('role','status');
+  d.style.cssText='position:fixed;right:1rem;bottom:1rem;z-index:99;background:#27415c;color:#fff;padding:.6rem 1rem;border-radius:12px';
+  document.body.append(d);setTimeout(()=>d.remove(),3500);
+}
+luuNut.onclick=async()=>{
+  if(!currentUser){bao('Bạn chưa đăng nhập.');return}
+  const n=soDoi;luuNut.disabled=true;luuNut.textContent='Đang lưu...';
+  campaignData[cur]=data;writeCache('camp_'+cur,data);clearTimeout(saveTimer);
+  const het=setTimeout(()=>bao('Mạng chậm, chưa lưu xong. Đừng đóng trang vội.'),8000);
+  let ok=true;
+  for(const c of cds) if(c.id===cur||readCache('pend_'+c.id,0)) ok=(await persistCampaign(c.id))&&ok;
+  clearTimeout(het);luuNut.disabled=false;
+  if(ok){soDoi-=n;bao(`Đã lưu ${n} thay đổi.`)}else bao('Chưa lưu được. Kiểm tra mạng rồi bấm lại.');
+  veLuu();
+};
+addEventListener('beforeunload',e=>{
+  if(document.activeElement?.isContentEditable) document.activeElement.blur();
+  if(soDoi){e.preventDefault();e.returnValue=''}
+});
 mo('nhap');
 function suaND(td,r){
   td.contentEditable='true';
@@ -592,36 +624,69 @@ function suaND(td,r){
   render();
   anh.onclick=async()=>{
     if(mode) setMode('');
+    const max=$('rows').querySelectorAll('td.c0').length;
+    if(!max){$('msg').textContent='Chưa có hàng nào để xuất.';return}
+    const ten=['STT','Thời gian','Nội dung','Tên thánh, họ và tên','Lớp','Số tiền'];
+    xem.className='row';xem.style.alignItems='center';
+    xem.innerHTML='<b>Cột:</b>'+ten.map((t,j)=>`<label><input type="checkbox" data-cot="${j}" checked> ${t}</label>`).join('')
+      +`<label>Từ STT <input id="tu" type="number" min="1" max="${max}" value="1" style="width:5rem"></label><label>đến <input id="den" type="number" min="1" max="${max}" value="${max}" style="width:5rem"></label><button class="p" id="tiep">Tiếp tục</button><button id="thoi">Hủy</button>`;
+    const dong=()=>{xem.innerHTML=''};
+    $('thoi').onclick=dong;
+    xem.oninput=()=>{const b=$('tiep');if(b){b.textContent='Tiếp tục';b.dataset.ok=''}};
+    $('tiep').onclick=async()=>{
+      const b=$('tiep');
+      const cols=[...xem.querySelectorAll('[data-cot]:checked')].map(i=>+i.dataset.cot);
+      const tu=parseInt($('tu').value),den=parseInt($('den').value);
+      if(!cols.length||!(tu>=1&&den>=tu&&tu<=max)){$('msg').textContent='Hãy chọn ít nhất 1 cột và khoảng STT hợp lệ.';return}
+      b.disabled=true;
+      const xuat=b.dataset.ok==='1';
+      const so=await taoAnh(cols,tu,den,xuat);
+      b.disabled=false;
+      if(xuat) dong();
+      else{b.dataset.ok='1';b.textContent=`Xác nhận xuất ${so} ảnh`}
+    };
+  };
+  async function taoAnh(cols,tu,den,xuat){
     await document.fonts.ready;
-    const nhom=[];let ngay=null;
+    const goc0=[];let ngay=null;
     for(const tr of $('rows').rows){
       if(tr.className==='d') ngay=tr;
-      else if(tr.querySelector('.c1')) nhom.push({ngay,rows:[tr]});
-      else nhom.at(-1).rows.push(tr);
+      else if(tr.querySelector('.c1')) goc0.push({ngay,rows:[tr]});
+      else goc0.at(-1).rows.push(tr);
     }
-    if(!nhom.length){$('msg').textContent='Chưa có hàng nào để xuất.';return}
+    const nhom=goc0.map(x=>({ngay:x.ngay,dau:x.rows[0],rows:x.rows.filter(tr=>{const s=parseInt(tr.querySelector('.c0').textContent);return s>=tu&&s<=den})})).filter(x=>x.rows.length);
     const W=1654,H=2339,le=30,RONG=1000;
     const web=[...$('bang').tHead.rows[0].cells].map(th=>th.getBoundingClientRect().width);
-    const tong=web.reduce((a,b)=>a+b,0),cot=web.map(v=>v*RONG/tong);
-    for(const [j,min] of [[0,45],[1,145],[5,90]]) if(cot[j]<min){cot[2]-=min-cot[j];cot[j]=min}
+    const tong=cols.reduce((a,j)=>a+web[j],0),cot=cols.map(j=>web[j]*RONG/tong);
+    const min={0:45,1:145,5:90},rongNhat=cols.includes(2)?cols.indexOf(2):cols.indexOf(3);
+    if(rongNhat>=0) cols.forEach((j,k)=>{if(min[j]>cot[k]){cot[rongNhat]-=min[j]-cot[k];cot[k]=min[j]}});
     const tl=(W-2*le)/RONG,CAO=(H-2*le)/tl;
     const dung=ds=>{
       const hop=document.createElement('div');hop.className='wrap';
       hop.style.cssText=`position:absolute;left:-99999px;top:0;width:${RONG}px;overflow:visible;max-height:none`;
       const bang=$('bang').cloneNode(false);bang.style.cssText=`width:${RONG}px;min-width:0;table-layout:fixed`;
-      bang.append($('bang').tHead.cloneNode(true));
-      bang.querySelectorAll('th').forEach((th,j)=>th.style.cssText=`width:${cot[j]}px;position:static`);
+      const hd=bang.createTHead().insertRow(),dauGoc=$('bang').tHead.rows[0].cells;
+      cols.forEach((j,k)=>{const th=dauGoc[j].cloneNode(true);th.style.cssText=`width:${cot[k]}px;position:static`;hd.append(th)});
       const than=bang.createTBody(),vt=[];let truoc=null;
       for(const x of ds){
         let dn=null;
-        if(x.ngay!==truoc){truoc=x.ngay;dn=than.appendChild(truoc.cloneNode(true))}
-        vt.push({x,dn,rows:x.rows.map(tr=>than.appendChild(tr.cloneNode(true)))});
+        if(x.ngay!==truoc){truoc=x.ngay;dn=than.appendChild(x.ngay.cloneNode(true));dn.cells[0].colSpan=cols.length}
+        const rows=x.rows.map((tr,i)=>{
+          const moi=than.insertRow();
+          for(const j of cols){
+            const chung=j===1||j===2||j===5;
+            if(chung&&i) continue;
+            const td=(chung?x.dau:tr).querySelector('.c'+j).cloneNode(true);
+            td.rowSpan=chung?x.rows.length:1;moi.append(td);
+          }
+          return moi;
+        });
+        vt.push({x,dn,rows});
       }
       for(const td of bang.querySelectorAll('td')) td.style.cssText='min-width:0;padding:4px 7px;white-space:'+(td.matches('.c1,.c5')?'nowrap':'normal;overflow-wrap:anywhere');
       hop.append(bang);document.body.append(hop);
       return {hop,bang,vt};
     };
-    // đo chiều cao thật rồi chia trang cho vừa A4 dọc
     const thu=dung(nhom),caoHang=tr=>tr.getBoundingClientRect().height;
     const dau=caoHang(thu.bang.tHead.rows[0]),caoNgay=new Map();
     for(const v of thu.vt) if(v.dn) caoNgay.set(v.x.ngay,caoHang(v.dn));
@@ -633,6 +698,7 @@ function suaND(td,r){
       trang.at(-1).push(v.x);cao+=them;truoc=v.x.ngay;
     }
     thu.hop.remove();
+    if(!xuat) return trang.length;
     let i=0;
     for(const ds of trang){
       i++;
@@ -667,7 +733,8 @@ function suaND(td,r){
       await new Promise(ok=>setTimeout(ok,600));
     }
     $('msg').textContent=`Đã xuất ${trang.length} ảnh A4 dọc.`;
-  };
+    return trang.length;
+  }
 }
 {
   const nut=document.createElement('button'),dau=document.querySelector('header');
