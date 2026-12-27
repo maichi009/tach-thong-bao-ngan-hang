@@ -261,7 +261,7 @@ function render(){
   data.sort((a,b)=>(window.moiTruoc?-1:1)*key(a.t).localeCompare(key(b.t)));
   for(const r of data){
     const show=r.p.filter(x=>(!l||x.cls===l)&&plain(x.name+' '+r.n).includes(q));
-    if(!show.length) continue;
+    if(!show.length||($('locngay')?.value&&r.t.split(' ')[0]!==$('locngay').value)) continue;
     const d=r.t.split(' ')[0];
     if(d!==day){day=d;const tr=$('rows').insertRow();tr.className='d';const o=cell(tr,'Ngày '+d);o.colSpan=6;
       if(mode){
@@ -760,5 +760,21 @@ function suaND(td,r){
 #q{width:15rem}
 main>.row{flex:none;margin:0 0 .4rem}`;
   document.head.append(st);
+}
+{
+  const chon=document.createElement('select');chon.id='locngay';chon.setAttribute('aria-label','Lọc theo ngày');
+  $('lop').after(chon);
+  const veNgay=()=>{
+    const cu=chon.value,ds=[...new Set([...data].sort((a,b)=>key(a.t).localeCompare(key(b.t))).map(r=>r.t.split(' ')[0]))];
+    if(chon.dataset.ds===ds.join()) return false;
+    chon.dataset.ds=ds.join();
+    chon.replaceChildren(new Option('Tất cả ngày',''),...ds.map(d=>new Option(d,d)));
+    chon.value=ds.includes(cu)?cu:'';
+    return chon.value!==cu;
+  };
+  chon.onchange=render;
+  chon.onpointerdown=chon.onfocus=()=>{veNgay()};
+  new MutationObserver(()=>{if(veNgay())render()}).observe($('rows'),{childList:true});
+  veNgay();
 }
 </script></body></html>
