@@ -629,7 +629,7 @@ function suaND(td,r){
     const ten=['STT','Thời gian','Nội dung','Tên thánh, họ và tên','Lớp','Số tiền'];
     xem.className='row';xem.style.alignItems='center';
     xem.innerHTML='<b>Cột:</b>'+ten.map((t,j)=>`<label><input type="checkbox" data-cot="${j}" checked> ${t}</label>`).join('')
-      +`<label>Từ STT <input id="tu" type="number" min="1" max="${max}" value="1" style="width:5rem"></label><label>đến <input id="den" type="number" min="1" max="${max}" value="${max}" style="width:5rem"></label><label>Dòng tổng tiền <select id="tong"><option value="anh">Tổng các giao dịch trong ảnh</option><option value="het">Tổng toàn bộ giao dịch</option><option value="">Không ghi</option></select></label><button class="p" id="tiep">Tiếp tục</button><button id="thoi">Hủy</button>`;
+      +`<label>Từ STT <input id="tu" type="number" min="1" max="${max}" value="1" style="width:5rem"></label><label>đến <input id="den" type="number" min="1" max="${max}" value="${max}" style="width:5rem"></label><label>Dòng tổng tiền <select id="tong"><option value="anh">Tổng các giao dịch trong ảnh</option><option value="het">Tổng toàn bộ giao dịch</option></select></label><button class="p" id="tiep">Tiếp tục</button><button id="thoi">Hủy</button>`;
     const dong=()=>{xem.innerHTML=''};
     $('thoi').onclick=dong;
     xem.oninput=()=>{const b=$('tiep');if(b){b.textContent='Tiếp tục';b.dataset.ok=''}};
@@ -687,7 +687,7 @@ function suaND(td,r){
       }
       if(cuoi&&kieuTong){
         const tr=than.insertRow();tr.className='d';
-        const td=tr.insertCell();td.colSpan=cols.length;td.textContent=(kieuTong==='het'?'Tổng toàn bộ giao dịch: ':'Tổng số tiền: ')+tongTien.toLocaleString('vi-VN');
+        const td=tr.insertCell();td.colSpan=cols.length;td.textContent='Tổng tiền thu được: '+tongTien.toLocaleString('vi-VN');
       }
       for(const td of bang.querySelectorAll('td')) td.style.cssText='min-width:0;padding:4px 7px;white-space:'+(td.matches('.c1,.c5')?'nowrap':'normal;overflow-wrap:anywhere');
       hop.append(bang);document.body.append(hop);
