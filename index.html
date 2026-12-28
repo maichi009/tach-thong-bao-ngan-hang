@@ -66,6 +66,9 @@ section{max-height:55vh}
 .auth-card form{display:flex;flex-direction:column;gap:.65rem}
 .auth-card input{width:100%;border-radius:12px}
 .auth-err{min-height:1.2em;color:#c93b5b;font-size:13px}
+#bang th,#bang td{border-color:var(--ke,var(--line))}
+#bang td,#bang th{border-width:0 1px 1px 0;border-style:solid}
+.wrap{border-color:var(--ke,var(--line))}
 </style></head><body>
 <div id="auth-gate">
   <div class="auth-card">
@@ -98,7 +101,7 @@ Nội dung: Nguyen Van A chuyen khoan"></textarea><div class="row">
 </div><details id="ds"><summary>Danh sách tên lớp</summary>
 <p>Mỗi dòng một lớp. Nếu phụ huynh hay viết kiểu khác, thêm sau dấu =, ví dụ: Nghĩa Sĩ 1A = nghia sy 1a, si 1a</p>
 <textarea id="cl" aria-label="Danh sách tên lớp" placeholder="Ấu Nhi 1A&#10;Thiếu Nhi 1B&#10;Chiên Con 3A"></textarea>
-<div class="row"><button id="luu">Lưu danh sách lớp</button></div></details></section><section id="p-sua" hidden><div class="row" id="bar"><button data-mode="gop">Gộp hàng</button><button data-mode="them">Thêm hàng</button><button data-mode="xoa">Xóa hàng</button><button id="undo">Hoàn tác</button><label id="slw" hidden>Số hàng thêm <input id="sl" type="number" min="1" max="30" value="1" inputmode="numeric" style="width:5rem"></label><button id="all" hidden>Chọn tất cả</button><button class="p" id="ok" hidden>Lưu</button><button id="huy" hidden>Hủy</button></div></section><section id="p-dd" hidden><div class="row"><select id="font" aria-label="Phông chữ"><option value="'Nunito'">Nunito (mềm)</option><option value="'Be Vietnam Pro'">Be Vietnam Pro</option><option value="'Times New Roman'">Times New Roman</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Verdana">Verdana</option></select><button id="nho">A− Thu nhỏ</button><button id="to">A+ Phóng to</button><select id="col" aria-label="Cột cần chỉnh"><option value="">Cả bảng</option><option value="0">Cột STT</option><option value="1">Cột Thời gian</option><option value="2">Cột Nội dung</option><option value="3">Cột Tên</option><option value="4">Cột Lớp</option><option value="5">Cột Số tiền</option></select><button data-al="left">Căn trái</button><button data-al="center">Căn giữa</button><button data-al="right">Căn phải</button><button id="dam"><b>B</b> Đậm</button><button id="mot">Vừa chữ 1 hàng</button><button id="rong0">Độ rộng mặc định</button></div></section><section id="p-mau" hidden><div class="row"><label>Màu tiêu đề cột <input type="color" data-v="cot" value="#dcecfb"></label><label>Màu dòng ngày <input type="color" data-v="ngay" value="#cfe3f8"></label><label>Màu nền bảng <input type="color" data-v="nen" value="#ffffff"></label><button id="mau0">Màu mặc định</button></div></section><section id="p-thongke" hidden><div class="row"><label>Thống kê theo <select id="kieutk"><option value="ngay">Ngày</option><option value="lop">Lớp</option><option value="ca">Ngày và lớp</option></select></label></div><table id="tk"></table><small>Tính trên toàn bộ dữ liệu. Giao dịch nhiều người được chia đều số tiền cho từng người.</small></section><div class="row"><input id="q" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><select id="lop" aria-label="Lọc theo lớp"></select><strong id="sum"></strong></div><p id="msg" role="status"></p></header>
+<div class="row"><button id="luu">Lưu danh sách lớp</button></div></details></section><section id="p-sua" hidden><div class="row" id="bar"><button data-mode="gop">Gộp hàng</button><button data-mode="them">Thêm hàng</button><button data-mode="xoa">Xóa hàng</button><button id="undo">Hoàn tác</button><label id="slw" hidden>Số hàng thêm <input id="sl" type="number" min="1" max="30" value="1" inputmode="numeric" style="width:5rem"></label><button id="all" hidden>Chọn tất cả</button><button class="p" id="ok" hidden>Lưu</button><button id="huy" hidden>Hủy</button></div></section><section id="p-dd" hidden><div class="row"><select id="font" aria-label="Phông chữ"><option value="'Nunito'">Nunito (mềm)</option><option value="'Be Vietnam Pro'">Be Vietnam Pro</option><option value="'Times New Roman'">Times New Roman</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Verdana">Verdana</option></select><button id="nho">A− Thu nhỏ</button><button id="to">A+ Phóng to</button><select id="col" aria-label="Cột cần chỉnh"><option value="">Cả bảng</option><option value="0">Cột STT</option><option value="1">Cột Thời gian</option><option value="2">Cột Nội dung</option><option value="3">Cột Tên</option><option value="4">Cột Lớp</option><option value="5">Cột Số tiền</option></select><button data-al="left">Căn trái</button><button data-al="center">Căn giữa</button><button data-al="right">Căn phải</button><button id="dam"><b>B</b> Đậm</button><button id="mot">Vừa chữ 1 hàng</button><button id="rong0">Độ rộng mặc định</button></div></section><section id="p-mau" hidden><div class="row"><label>Màu tiêu đề cột <input type="color" data-v="cot" value="#dcecfb"></label><label>Màu dòng ngày <input type="color" data-v="ngay" value="#cfe3f8"></label><label>Màu nền bảng <input type="color" data-v="nen" value="#ffffff"></label><label>Màu đường kẻ <input type="color" data-v="ke" value="#d3e5f6"></label><button id="mau0">Màu mặc định</button></div></section><section id="p-thongke" hidden><div class="row"><label>Thống kê theo <select id="kieutk"><option value="ngay">Ngày</option><option value="lop">Lớp</option><option value="ca">Ngày và lớp</option></select></label></div><table id="tk"></table><small>Tính trên toàn bộ dữ liệu. Giao dịch nhiều người được chia đều số tiền cho từng người.</small></section><div class="row"><input id="q" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><select id="lop" aria-label="Lọc theo lớp"></select><strong id="sum"></strong></div><p id="msg" role="status"></p></header>
 <style id="kc"></style>
 <div class="wrap" style="background:var(--nen,var(--card));color:var(--nen-chu,inherit)"><table id="bang"><thead><tr><th>STT</th><th>Thời gian</th><th>Nội dung chuyển khoản</th><th>Tên thánh, họ và tên</th><th>Lớp</th><th>Số tiền</th></tr></thead><tbody id="rows"></tbody></table></div>
 </main>
@@ -629,7 +632,7 @@ function suaND(td,r){
     const ten=['STT','Thời gian','Nội dung','Tên thánh, họ và tên','Lớp','Số tiền'];
     xem.className='row';xem.style.alignItems='center';
     xem.innerHTML='<b>Cột:</b>'+ten.map((t,j)=>`<label><input type="checkbox" data-cot="${j}" checked> ${t}</label>`).join('')
-      +`<label>Từ STT <input id="tu" type="number" min="1" max="${max}" value="1" style="width:5rem"></label><label>đến <input id="den" type="number" min="1" max="${max}" value="${max}" style="width:5rem"></label><label>Dòng tổng tiền <select id="tong"><option value="anh">Tổng các giao dịch trong ảnh</option><option value="het">Tổng toàn bộ giao dịch</option></select></label><button class="p" id="tiep">Tiếp tục</button><button id="thoi">Hủy</button>`;
+      +`<label>Từ STT <input id="tu" type="number" min="1" max="${max}" value="1" style="width:5rem"></label><label>đến <input id="den" type="number" min="1" max="${max}" value="${max}" style="width:5rem"></label><label>Dòng tổng tiền <select id="tong"><option value="anh">Tổng các giao dịch trong ảnh</option><option value="het">Tổng toàn bộ giao dịch</option></select></label><label>Xuất dạng <select id="dang"><option value="png">Nhiều ảnh</option><option value="pdf">1 file PDF</option></select></label><label>Tiêu đề trang đầu <input id="tieude" placeholder="Gõ tiêu đề (có thể để trống)" style="width:20rem"></label><button class="p" id="tiep">Tiếp tục</button><button id="thoi">Hủy</button>`;
     const dong=()=>{xem.innerHTML=''};
     $('thoi').onclick=dong;
     xem.oninput=()=>{const b=$('tiep');if(b){b.textContent='Tiếp tục';b.dataset.ok=''}};
@@ -643,9 +646,33 @@ function suaND(td,r){
       const so=await taoAnh(cols,tu,den,xuat);
       b.disabled=false;
       if(xuat) dong();
-      else{b.dataset.ok='1';b.textContent=`Xác nhận xuất ${so} ảnh`}
+      else{b.dataset.ok='1';b.textContent=$('dang').value==='pdf'?`Xác nhận xuất PDF (${so} trang)`:`Xác nhận xuất ${so} ảnh`}
     };
   };
+  function taiVe(blob,duoi){
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=(cds.find(c=>c.id===cur)?.ten||'bang').replace(/[\\/:*?"<>|]/g,' ')+duoi;
+    document.body.append(a);a.click();a.remove();
+  }
+  function taoPdf(anhs,W,H){
+    const ma=new TextEncoder(),phan=[],viTri=[];let dai=0;
+    const ghi=v=>{const d=typeof v==='string'?ma.encode(v):v;phan.push(d);dai+=d.length};
+    const vat=(so,than,luong)=>{viTri[so]=dai;ghi(`${so} 0 obj\n${than}\n`);if(luong){ghi('stream\n');ghi(luong);ghi('\nendstream\n')}ghi('endobj\n')};
+    ghi('%PDF-1.4\n');
+    vat(1,'<</Type/Catalog/Pages 2 0 R>>');
+    vat(2,`<</Type/Pages/Count ${anhs.length}/Kids[${anhs.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+    anhs.forEach((jpg,i)=>{
+      const n=3+i*3,ve='q 595.28 0 0 841.89 0 0 cm /A Do Q';
+      vat(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</A ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);
+      vat(n+1,`<</Length ${ve.length}>>`,ve);
+      vat(n+2,`<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>`,jpg);
+    });
+    const xref=dai,tong=viTri.length;
+    ghi(`xref\n0 ${tong}\n0000000000 65535 f \n`);
+    for(let i=1;i<tong;i++) ghi(String(viTri[i]).padStart(10,'0')+' 00000 n \n');
+    ghi(`trailer\n<</Size ${tong}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+    return new Blob(phan,{type:'application/pdf'});
+  }
   async function taoAnh(cols,tu,den,xuat){
     await document.fonts.ready;
     const goc0=[];let ngay=null;
@@ -696,7 +723,15 @@ function suaND(td,r){
     const thu=dung(nhom),caoHang=tr=>tr.getBoundingClientRect().height;
     const dau=caoHang(thu.bang.tHead.rows[0]),caoNgay=new Map();
     for(const v of thu.vt) if(v.dn) caoNgay.set(v.x.ngay,caoHang(v.dn));
-    const trang=[[]];let cao=dau,truoc=null;
+    const laPdf=$('dang').value==='pdf',dongTD=[];
+    const do_=document.createElement('canvas').getContext('2d'),phong=`700 42px ${getComputedStyle($('bang')).fontFamily}`;
+    do_.font=phong;
+    for(const tu_ of $('tieude').value.trim().split(/\s+/).filter(Boolean)){
+      const thu_=((dongTD.at(-1)||'')+' '+tu_).trim();
+      if(!dongTD.length) dongTD.push(tu_); else if(do_.measureText(thu_).width>W-2*le) dongTD.push(tu_); else dongTD[dongTD.length-1]=thu_;
+    }
+    const caoTD=dongTD.length?dongTD.length*58+24:0;
+    const trang=[[]];let cao=dau+caoTD/tl,truoc=null;
     for(const v of thu.vt){
       const h=v.rows.reduce((s,tr)=>s+caoHang(tr),0);
       let them=h+(v.x.ngay!==truoc?caoNgay.get(v.x.ngay):0);
@@ -708,19 +743,24 @@ function suaND(td,r){
     if(kieuTong&&cao+dau>CAO&&trang.at(-1).length>1) trang.push([trang.at(-1).pop()]);
     if(!xuat) return trang.length;
     let i=0;
+    const anhPdf=[];
     for(const ds of trang){
       i++;
       const {hop,bang}=dung(ds,i===trang.length);
       const goc=bang.getBoundingClientRect();
       const cv=document.createElement('canvas');cv.width=W;cv.height=H;
       const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
-      const tile=Math.min(tl,(H-2*le)/goc.height);
-      g.translate((W-goc.width*tile)/2,le);g.scale(tile,tile);
+      const tren=le+(i===1?caoTD:0),tile=Math.min(tl,(H-le-tren)/goc.height);
+      if(i===1){
+        g.font=phong;g.fillStyle='#1d2f45';g.textAlign='center';g.textBaseline='middle';
+        dongTD.forEach((d,j)=>g.fillText(d,W/2,le+29+j*58,W-2*le));
+      }
+      g.translate((W-goc.width*tile)/2,tren);g.scale(tile,tile);
       for(const c of bang.querySelectorAll('th,td')){
         const o=c.getBoundingClientRect(),st=getComputedStyle(c),x=o.left-goc.left,y=o.top-goc.top;
         const trong=st.backgroundColor==='rgba(0, 0, 0, 0)';
         if(!trong){g.fillStyle=st.backgroundColor;g.fillRect(x,y,o.width,o.height)}
-        g.strokeStyle='#7f9bb8';g.strokeRect(x,y,o.width,o.height);
+        g.strokeStyle=document.documentElement.style.getPropertyValue('--ke')||'#7f9bb8';g.strokeRect(x,y,o.width,o.height);
         g.font=`${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;g.textBaseline='middle';
         g.fillStyle=trong?'#1d2f45':st.color;
         const rong=o.width-12,dong=[''];
@@ -734,13 +774,13 @@ function suaND(td,r){
         dong.forEach((d,j)=>g.fillText(d,tx,y+o.height/2+(j-(dong.length-1)/2)*caoDong,rong));
       }
       hop.remove();
-      const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));
-      const ten=(cds.find(c=>c.id===cur)?.ten||'bang').replace(/[\\/:*?"<>|]/g,' ')+' - trang '+i+'.png';
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ten;document.body.append(a);a.click();a.remove();
-      $('msg').textContent=`Đang xuất ảnh ${i}/${trang.length}...`;
-      await new Promise(ok=>setTimeout(ok,600));
+      const blob=await new Promise(ok=>cv.toBlob(ok,laPdf?'image/jpeg':'image/png',0.92));
+      if(laPdf) anhPdf.push(new Uint8Array(await blob.arrayBuffer()));
+      else{taiVe(blob,' - trang '+i+'.png');await new Promise(ok=>setTimeout(ok,600))}
+      $('msg').textContent=`Đang xuất trang ${i}/${trang.length}...`;
     }
-    $('msg').textContent=`Đã xuất ${trang.length} ảnh A4 dọc.`;
+    if(laPdf) taiVe(taoPdf(anhPdf,W,H),'.pdf');
+    $('msg').textContent=laPdf?`Đã xuất file PDF ${trang.length} trang.`:`Đã xuất ${trang.length} ảnh A4 dọc.`;
     return trang.length;
   }
 }
