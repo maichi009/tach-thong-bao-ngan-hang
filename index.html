@@ -629,7 +629,7 @@ function suaND(td,r){
     const ten=['STT','Thời gian','Nội dung','Tên thánh, họ và tên','Lớp','Số tiền'];
     xem.className='row';xem.style.alignItems='center';
     xem.innerHTML='<b>Cột:</b>'+ten.map((t,j)=>`<label><input type="checkbox" data-cot="${j}" checked> ${t}</label>`).join('')
-      +`<label>Từ STT <input id="tu" type="number" min="1" max="${max}" value="1" style="width:5rem"></label><label>đến <input id="den" type="number" min="1" max="${max}" value="${max}" style="width:5rem"></label><button class="p" id="tiep">Tiếp tục</button><button id="thoi">Hủy</button>`;
+      +`<label>Từ STT <input id="tu" type="number" min="1" max="${max}" value="1" style="width:5rem"></label><label>đến <input id="den" type="number" min="1" max="${max}" value="${max}" style="width:5rem"></label><label>Dòng tổng tiền <select id="tong"><option value="anh">Tổng các giao dịch trong ảnh</option><option value="het">Tổng toàn bộ giao dịch</option><option value="">Không ghi</option></select></label><button class="p" id="tiep">Tiếp tục</button><button id="thoi">Hủy</button>`;
     const dong=()=>{xem.innerHTML=''};
     $('thoi').onclick=dong;
     xem.oninput=()=>{const b=$('tiep');if(b){b.textContent='Tiếp tục';b.dataset.ok=''}};
@@ -661,7 +661,9 @@ function suaND(td,r){
     const min={0:45,1:145,5:90},rongNhat=cols.includes(2)?cols.indexOf(2):cols.indexOf(3);
     if(rongNhat>=0) cols.forEach((j,k)=>{if(min[j]>cot[k]){cot[rongNhat]-=min[j]-cot[k];cot[k]=min[j]}});
     const tl=(W-2*le)/RONG,CAO=(H-2*le)/tl;
-    const dung=ds=>{
+    const kieuTong=$('tong').value;
+    const tongTien=kieuTong==='het'?data.reduce((a,r)=>a+r.a,0):nhom.reduce((a,x)=>a+Number(x.dau.querySelector('.c5').textContent.replace(/\./g,'')),0);
+    const dung=(ds,cuoi)=>{
       const hop=document.createElement('div');hop.className='wrap';
       hop.style.cssText=`position:absolute;left:-99999px;top:0;width:${RONG}px;overflow:visible;max-height:none`;
       const bang=$('bang').cloneNode(false);bang.style.cssText=`width:${RONG}px;min-width:0;table-layout:fixed`;
@@ -683,6 +685,10 @@ function suaND(td,r){
         });
         vt.push({x,dn,rows});
       }
+      if(cuoi&&kieuTong){
+        const tr=than.insertRow();tr.className='d';
+        const td=tr.insertCell();td.colSpan=cols.length;td.textContent=(kieuTong==='het'?'Tổng toàn bộ giao dịch: ':'Tổng số tiền: ')+tongTien.toLocaleString('vi-VN');
+      }
       for(const td of bang.querySelectorAll('td')) td.style.cssText='min-width:0;padding:4px 7px;white-space:'+(td.matches('.c1,.c5')?'nowrap':'normal;overflow-wrap:anywhere');
       hop.append(bang);document.body.append(hop);
       return {hop,bang,vt};
@@ -698,11 +704,13 @@ function suaND(td,r){
       trang.at(-1).push(v.x);cao+=them;truoc=v.x.ngay;
     }
     thu.hop.remove();
+    // chừa chỗ cho dòng tổng ở trang cuối
+    if(kieuTong&&cao+dau>CAO&&trang.at(-1).length>1) trang.push([trang.at(-1).pop()]);
     if(!xuat) return trang.length;
     let i=0;
     for(const ds of trang){
       i++;
-      const {hop,bang}=dung(ds);
+      const {hop,bang}=dung(ds,i===trang.length);
       const goc=bang.getBoundingClientRect();
       const cv=document.createElement('canvas');cv.width=W;cv.height=H;
       const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
