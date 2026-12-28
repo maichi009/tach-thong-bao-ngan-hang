@@ -69,6 +69,8 @@ section{max-height:55vh}
 #bang th,#bang td{border-color:var(--ke,var(--line))}
 #bang td,#bang th{border-width:0 1px 1px 0;border-style:solid}
 .wrap{border-color:var(--ke,var(--line))}
+#bangthu{min-width:0;width:100%}#bangthu td,#bangthu th{border:1px solid var(--line);padding:.3rem .6rem}
+#p-thu textarea{min-height:8rem}
 </style></head><body>
 <div id="auth-gate">
   <div class="auth-card">
@@ -90,7 +92,7 @@ section{max-height:55vh}
 </div>
 <div class="row" id="cds"></div>
 <details><summary>Quản lý chiến dịch</summary><div class="row"><input id="ten" placeholder="Tên chiến dịch" aria-label="Tên chiến dịch"><button id="moi">Tạo mới</button><button id="doi">Đổi tên đang mở</button><button id="xoacd">Xóa chiến dịch đang mở</button></div></details>
-<nav><button data-tab="nhap">Nhập liệu</button><button data-tab="sua">Sửa bảng</button><button data-tab="dd">Định dạng</button><button data-tab="mau">Màu</button><button data-tab="thongke">Thống kê</button></nav><section id="p-nhap" hidden><textarea id="t" aria-label="Thông báo ngân hàng" placeholder="Dán một hoặc nhiều thông báo vào đây, ví dụ:
+<nav><button data-tab="nhap">Nhập liệu</button><button data-tab="sua">Sửa bảng</button><button data-tab="dd">Định dạng</button><button data-tab="mau">Màu</button><button data-tab="thongke">Thống kê</button><button data-tab="thu">Phải thu</button></nav><section id="p-nhap" hidden><textarea id="t" aria-label="Thông báo ngân hàng" placeholder="Dán một hoặc nhiều thông báo vào đây, ví dụ:
 Thời gian: 01/01/2026 09:00
 Giao dịch: +100,000 VND
 Nội dung: Nguyen Van A chuyen khoan"></textarea><div class="row">
@@ -101,7 +103,7 @@ Nội dung: Nguyen Van A chuyen khoan"></textarea><div class="row">
 </div><details id="ds"><summary>Danh sách tên lớp</summary>
 <p>Mỗi dòng một lớp. Nếu phụ huynh hay viết kiểu khác, thêm sau dấu =, ví dụ: Nghĩa Sĩ 1A = nghia sy 1a, si 1a</p>
 <textarea id="cl" aria-label="Danh sách tên lớp" placeholder="Ấu Nhi 1A&#10;Thiếu Nhi 1B&#10;Chiên Con 3A"></textarea>
-<div class="row"><button id="luu">Lưu danh sách lớp</button></div></details></section><section id="p-sua" hidden><div class="row" id="bar"><button data-mode="gop">Gộp hàng</button><button data-mode="them">Thêm hàng</button><button data-mode="xoa">Xóa hàng</button><button id="undo">Hoàn tác</button><label id="slw" hidden>Số hàng thêm <input id="sl" type="number" min="1" max="30" value="1" inputmode="numeric" style="width:5rem"></label><button id="all" hidden>Chọn tất cả</button><button class="p" id="ok" hidden>Lưu</button><button id="huy" hidden>Hủy</button></div></section><section id="p-dd" hidden><div class="row"><select id="font" aria-label="Phông chữ"><option value="'Nunito'">Nunito (mềm)</option><option value="'Be Vietnam Pro'">Be Vietnam Pro</option><option value="'Times New Roman'">Times New Roman</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Verdana">Verdana</option></select><button id="nho">A− Thu nhỏ</button><button id="to">A+ Phóng to</button><select id="col" aria-label="Cột cần chỉnh"><option value="">Cả bảng</option><option value="0">Cột STT</option><option value="1">Cột Thời gian</option><option value="2">Cột Nội dung</option><option value="3">Cột Tên</option><option value="4">Cột Lớp</option><option value="5">Cột Số tiền</option></select><button data-al="left">Căn trái</button><button data-al="center">Căn giữa</button><button data-al="right">Căn phải</button><button id="dam"><b>B</b> Đậm</button><button id="mot">Vừa chữ 1 hàng</button><button id="rong0">Độ rộng mặc định</button></div></section><section id="p-mau" hidden><div class="row"><label>Màu tiêu đề cột <input type="color" data-v="cot" value="#dcecfb"></label><label>Màu dòng ngày <input type="color" data-v="ngay" value="#cfe3f8"></label><label>Màu nền bảng <input type="color" data-v="nen" value="#ffffff"></label><label>Màu đường kẻ <input type="color" data-v="ke" value="#d3e5f6"></label><button id="mau0">Màu mặc định</button></div></section><section id="p-thongke" hidden><div class="row"><label>Thống kê theo <select id="kieutk"><option value="ngay">Ngày</option><option value="lop">Lớp</option><option value="ca">Ngày và lớp</option></select></label></div><table id="tk"></table><small>Tính trên toàn bộ dữ liệu. Giao dịch nhiều người được chia đều số tiền cho từng người.</small></section><div class="row"><input id="q" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><select id="lop" aria-label="Lọc theo lớp"></select><strong id="sum"></strong></div><p id="msg" role="status"></p></header>
+<div class="row"><button id="luu">Lưu danh sách lớp</button></div></details></section><section id="p-sua" hidden><div class="row" id="bar"><button data-mode="gop">Gộp hàng</button><button data-mode="them">Thêm hàng</button><button data-mode="xoa">Xóa hàng</button><button id="undo">Hoàn tác</button><label id="slw" hidden>Số hàng thêm <input id="sl" type="number" min="1" max="30" value="1" inputmode="numeric" style="width:5rem"></label><button id="all" hidden>Chọn tất cả</button><button class="p" id="ok" hidden>Lưu</button><button id="huy" hidden>Hủy</button></div></section><section id="p-dd" hidden><div class="row"><select id="font" aria-label="Phông chữ"><option value="'Nunito'">Nunito (mềm)</option><option value="'Be Vietnam Pro'">Be Vietnam Pro</option><option value="'Times New Roman'">Times New Roman</option><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Verdana">Verdana</option></select><button id="nho">A− Thu nhỏ</button><button id="to">A+ Phóng to</button><select id="col" aria-label="Cột cần chỉnh"><option value="">Cả bảng</option><option value="0">Cột STT</option><option value="1">Cột Thời gian</option><option value="2">Cột Nội dung</option><option value="3">Cột Tên</option><option value="4">Cột Lớp</option><option value="5">Cột Số tiền</option></select><button data-al="left">Căn trái</button><button data-al="center">Căn giữa</button><button data-al="right">Căn phải</button><button id="dam"><b>B</b> Đậm</button><button id="mot">Vừa chữ 1 hàng</button><button id="rong0">Độ rộng mặc định</button></div></section><section id="p-mau" hidden><div class="row"><label>Màu tiêu đề cột <input type="color" data-v="cot" value="#dcecfb"></label><label>Màu dòng ngày <input type="color" data-v="ngay" value="#cfe3f8"></label><label>Màu nền bảng <input type="color" data-v="nen" value="#ffffff"></label><label>Màu đường kẻ <input type="color" data-v="ke" value="#d3e5f6"></label><button id="mau0">Màu mặc định</button></div></section><section id="p-thu" hidden><p>Mỗi dòng: tên lớp hoặc người - số tiền phải thu. Ví dụ: <b>Ấu Nhi 1 - 500.000</b></p><textarea id="dsthu" aria-label="Danh sách phải thu" placeholder="Ấu Nhi 1 - 500.000&#10;Thiếu Nhi 2 - 750k"></textarea><div class="row"><button class="p" id="luuthu">Cập nhật danh sách</button><button id="chepthu">Sao chép bảng</button></div><table id="bangthu"></table><p id="loithu" style="white-space:pre-line"></p></section><section id="p-thongke" hidden><div class="row"><label>Thống kê theo <select id="kieutk"><option value="ngay">Ngày</option><option value="lop">Lớp</option><option value="ca">Ngày và lớp</option></select></label></div><table id="tk"></table><small>Tính trên toàn bộ dữ liệu. Giao dịch nhiều người được chia đều số tiền cho từng người.</small></section><div class="row"><input id="q" placeholder="Tìm theo tên" aria-label="Tìm theo tên"><select id="lop" aria-label="Lọc theo lớp"></select><strong id="sum"></strong></div><p id="msg" role="status"></p></header>
 <style id="kc"></style>
 <div class="wrap" style="background:var(--nen,var(--card));color:var(--nen-chu,inherit)"><table id="bang"><thead><tr><th>STT</th><th>Thời gian</th><th>Nội dung chuyển khoản</th><th>Tên thánh, họ và tên</th><th>Lớp</th><th>Số tiền</th></tr></thead><tbody id="rows"></tbody></table></div>
 </main>
@@ -307,6 +309,7 @@ function render(){
     });
   }
   if(!$('p-thongke').hidden)thongke();
+  if(window.veThu&&!$('p-thu').hidden)veThu();
   $('sum').textContent='Tổng các giao dịch đang hiện: '+sum.toLocaleString('vi-VN');
 }
 
@@ -824,5 +827,70 @@ main>.row{flex:none;margin:0 0 .4rem}`;
   chon.onpointerdown=chon.onfocus=()=>{veNgay()};
   new MutationObserver(()=>{if(veNgay())render()}).observe($('rows'),{childList:true});
   veNgay();
+}
+{
+  const chuan=s=>plain(s||'').replace(/[^a-z0-9]/g,'');
+  const tien=v=>Math.round(v).toLocaleString('vi-VN');
+  const cd=()=>cds.find(c=>c.id===cur);
+  function docThu(t){
+    const ds=[],loi=[];
+    for(const dong of t.split('\n').map(v=>v.trim()).filter(Boolean)){
+      const m=dong.match(/^(.+?)\s*[-:–\t]\s*([\d.,]+)\s*(k|tr)?\s*(đ|vnd)?$/i);
+      if(!m){loi.push(dong);continue}
+      const dv=(m[3]||'').toLowerCase();
+      const so=dv?parseFloat(m[2].replace(',','.'))*(dv==='k'?1e3:1e6):Number(m[2].replace(/[.,]/g,''));
+      const [ten,al='']=m[1].split('=').map(v=>v.trim());
+      ds.push({dong:m[1],ten,khoa:[ten,...al.split(',')].map(chuan).filter(Boolean),phai:so,nhan:0,lan:[]});
+    }
+    return {ds,loi};
+  }
+  function timTrong(ds,n){
+    const cu=list;list=ds.map(x=>x.dong).join('\n');
+    const ten=findClass(n);list=cu;
+    return ds.find(x=>x.ten===ten);
+  }
+  function ghi(o,r,so){
+    o.nhan+=so;
+    const cuoi=o.lan.find(l=>l.r===r);
+    if(cuoi) cuoi.so+=so; else o.lan.push({r,t:r.t,so});
+  }
+  window.veThu=()=>{
+    if(document.activeElement!==$('dsthu')) $('dsthu').value=cd()?.thu||'';
+    const {ds,loi}=docThu(cd()?.thu||''),la=[];
+    for(const r of [...data].sort((a,b)=>key(a.t).localeCompare(key(b.t)))){
+      if(!(r.a>0)||!ds.length) continue;
+      const phan=r.a/(r.p.length||1),khop=[];
+      for(const x of r.p){
+        const o=ds.find(d=>x.cls&&d.khoa.includes(chuan(x.cls)))||ds.find(d=>x.name&&d.khoa.includes(chuan(x.name)))||(r.p.length===1?timTrong(ds,r.n):null);
+        if(o) khop.push(o);
+      }
+      if(!khop.length){const o=timTrong(ds,r.n);if(o) ghi(o,r,r.a); else la.push(r);continue}
+      for(const o of khop) ghi(o,r,phan);
+      if(khop.length<r.p.length) la.push({t:r.t,n:r.n,a:phan*(r.p.length-khop.length)});
+    }
+    const t=$('bangthu');t.textContent='';
+    const hang=(c,tag='td')=>{const tr=t.insertRow();for(const v of c){const e=document.createElement(tag);e.textContent=v;e.style.whiteSpace='pre-line';tr.append(e)}return tr};
+    if(ds.length){
+      hang(['STT','Lớp / Người','Phải thu','Đã nhận','Thời gian nhận','Còn thiếu','Thừa','Tình trạng'],'th');
+      ds.forEach((o,i)=>{
+        const lech=Math.round(o.nhan-o.phai);
+        const tt=!o.nhan?'Chưa đóng':lech<0?'Còn thiếu':lech>0?'Thừa':'Đủ';
+        const tr=hang([i+1,o.ten,tien(o.phai),tien(o.nhan),o.lan.map(l=>`${l.t} (${tien(l.so)})`).join('\n'),lech<0?tien(-lech):'',lech>0?tien(lech):'',tt]);
+        tr.cells[7].style.cssText=`font-weight:700;background:${tt==='Đủ'?'#d5f0dc':tt==='Thừa'?'#dcecfb':'#f8cbdc'};color:#27415c`;
+      });
+      const tong=k=>ds.reduce((a,o)=>a+k(o),0);
+      hang(['','Tổng cộng',tien(tong(o=>o.phai)),tien(tong(o=>o.nhan)),'',tien(tong(o=>Math.max(0,o.phai-o.nhan))),tien(tong(o=>Math.max(0,o.nhan-o.phai))),''],'th');
+    }
+    $('loithu').textContent=(loi.length?`Chưa đọc được dòng: ${loi.join('; ')}. `:'')+(la.length?`Có ${la.length} khoản tiền chưa khớp với lớp/người nào:\n`+la.map(r=>`${r.t} · ${tien(r.a)} · ${r.n}`).join('\n'):'');
+  };
+  $('luuthu').onclick=()=>{
+    const c=cd();if(!c) return;
+    c.thu=$('dsthu').value;scheduleSave(true);veCD();veThu();$('msg').textContent='Đã cập nhật danh sách phải thu.';
+  };
+  $('chepthu').onclick=async()=>{
+    const text=[...$('bangthu').rows].map(r=>[...r.cells].map(c=>c.textContent.replace(/\n/g,'; ').replace(/^[=+@]/,"'$&")).join('\t')).join('\n');
+    try{await navigator.clipboard.writeText(text);$('msg').textContent='Đã sao chép bảng phải thu.'}catch(e){$('msg').textContent='Không sao chép được.'}
+  };
+  document.querySelector('[data-tab=thu]').addEventListener('click',veThu);
 }
 </script></body></html>
