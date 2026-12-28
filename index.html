@@ -724,13 +724,13 @@ function suaND(td,r){
     const dau=caoHang(thu.bang.tHead.rows[0]),caoNgay=new Map();
     for(const v of thu.vt) if(v.dn) caoNgay.set(v.x.ngay,caoHang(v.dn));
     const laPdf=$('dang').value==='pdf',dongTD=[];
-    const do_=document.createElement('canvas').getContext('2d'),phong=`700 42px ${getComputedStyle($('bang')).fontFamily}`;
+    const do_=document.createElement('canvas').getContext('2d'),coTD=(parseFloat(getComputedStyle($('bang')).fontSize)+3)*tl,caoTDong=coTD*1.35,phong=`700 ${coTD}px ${getComputedStyle($('bang')).fontFamily}`;
     do_.font=phong;
     for(const tu_ of $('tieude').value.trim().split(/\s+/).filter(Boolean)){
       const thu_=((dongTD.at(-1)||'')+' '+tu_).trim();
       if(!dongTD.length) dongTD.push(tu_); else if(do_.measureText(thu_).width>W-2*le) dongTD.push(tu_); else dongTD[dongTD.length-1]=thu_;
     }
-    const caoTD=dongTD.length?dongTD.length*58+24:0;
+    const caoTD=dongTD.length?dongTD.length*caoTDong+20:0;
     const trang=[[]];let cao=dau+caoTD/tl,truoc=null;
     for(const v of thu.vt){
       const h=v.rows.reduce((s,tr)=>s+caoHang(tr),0);
@@ -753,7 +753,7 @@ function suaND(td,r){
       const tren=le+(i===1?caoTD:0),tile=Math.min(tl,(H-le-tren)/goc.height);
       if(i===1){
         g.font=phong;g.fillStyle='#1d2f45';g.textAlign='center';g.textBaseline='middle';
-        dongTD.forEach((d,j)=>g.fillText(d,W/2,le+29+j*58,W-2*le));
+        dongTD.forEach((d,j)=>g.fillText(d,W/2,le+caoTDong/2+j*caoTDong,W-2*le));
       }
       g.translate((W-goc.width*tile)/2,tren);g.scale(tile,tile);
       for(const c of bang.querySelectorAll('th,td')){
