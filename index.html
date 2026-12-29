@@ -158,17 +158,32 @@ function setStatus(text){$('sync-status').textContent=text}
 const configRef=()=>doc(db,'users',currentUser.uid,'config','app');
 const campaignRef=cid=>doc(db,'users',currentUser.uid,'campaigns',cid);
 
+function baoLuu(t){for(const e of document.querySelectorAll('.ttl'))e.textContent=t}
+let henCfg;
+function doiCfg(){
+  try{if(!currentUser||hydrating) return}catch(e){return}
+  writeCache('config',{lop:list,mau,kieu,cds,cur});writeCache('pendcfg',1);
+  baoLuu('● Chưa lưu');
+  clearTimeout(henCfg);henCfg=setTimeout(persistConfig,800);
+}
 async function persistConfig(){
   if(!currentUser||hydrating) return;
   writeCache('config',{lop:list,mau,kieu,cds,cur});
+  writeCache('pendcfg',1);
+  const gui=JSON.stringify({lop:list,mau,kieu,cds,cur});
+  baoLuu('⏳ Đang lưu...');
   setStatus(`Đang lưu cấu hình (${currentUser.email})...`);
   try{
-    await setDoc(configRef(),{lop:list,mau,kieu,cds,cur,updatedAt:serverTimestamp()},{merge:true});
+    await setDoc(configRef(),{lop:list,mau,kieu,cds,cur,updatedAt:serverTimestamp()});
     setStatus(`Đã đồng bộ Firestore · ${currentUser.email}`);
+    if(JSON.stringify({lop:list,mau,kieu,cds,cur})===gui){writeCache('pendcfg',0);baoLuu('✅ Đã lưu')}
   }catch(e){
     setStatus('Lỗi lưu cấu hình Firestore');
     $('msg').textContent='Không lưu được cấu hình lên Firestore: '+e.message;
+    baoLuu('⚠️ Chưa lưu được');
+    return false;
   }
+  return true;
 }
 
 async function persistCampaign(cid=cur){
@@ -335,6 +350,7 @@ function paint(){
     const [r,g,b]=[1,3,5].map(a=>parseInt(c.substr(a,2),16));
     st.setProperty('--'+k,c);st.setProperty('--'+k+'-chu',r*.299+g*.587+b*.114>150?'#17375a':'#ffffff');
   }
+  doiCfg();
 }
 for(const i of pickers) i.oninput=()=>{mau[i.dataset.v]=i.value;paint();scheduleSave(true)};
 $('mau0').onclick=()=>{mau={};paint();scheduleSave(true)};
@@ -350,6 +366,7 @@ function style(){
     kieu.w.forEach((w,i)=>css+=`#bang th:nth-child(${i+1}){width:${w}px}`);
   }
   $('kc').textContent=css;$('font').value=kieu.font;
+  doiCfg();
 }
 $('font').onchange=()=>{kieu.font=$('font').value;style();scheduleSave(true)};
 $('nho').onclick=()=>{kieu.size=Math.max(10,kieu.size-1);style();scheduleSave(true)};
@@ -521,7 +538,7 @@ async function loadFromFirestore(user){
   try{
     const cfgSnap=await getDoc(configRef());
     const cachedCfg=readCache('config',null);
-    const cfg=cfgSnap.exists()?cfgSnap.data():cachedCfg;
+    const cfg=cachedCfg&&(readCache('pendcfg',0)||!cfgSnap.exists())?cachedCfg:cfgSnap.data?.();
 
     list=cfg?.lop||'';
     mau=cfg?.mau||{};
@@ -554,6 +571,7 @@ async function loadFromFirestore(user){
     hydrating=false;
   }
   for(const c of cds) if(readCache('pend_'+c.id,0)) persistCampaign(c.id);
+  if(readCache('pendcfg',0)) persistConfig();
 }
 
 $('login-form').onsubmit=async e=>{
@@ -973,7 +991,7 @@ main>.row{flex:none;margin:0 0 .4rem}`;
   }
   window.veThu=()=>{
     if(document.activeElement!==$('dsthu')) $('dsthu').value=cd()?.thu||'';
-    veBang();apCot();
+    veBang();apCot();$('kieuht').value=kieu.icon?'1':'';
   };
   const chon=document.createElement('select');chon.id='chedo';chon.setAttribute('aria-label','Chế độ của chiến dịch');
   chon.append(new Option('Chế độ tổng hợp','th'),new Option('Chế độ thu tiền','thu'));
@@ -1097,5 +1115,20 @@ main>.row{flex:none;margin:0 0 .4rem}`;
   }
   const st=document.createElement('style');st.id='cssCot';document.head.append(st);
   apCheDo();
+}
+for(const id of ['p-sua','p-dd','p-mau']){
+  const h=document.createElement('div');h.className='row';
+  const b=document.createElement('button'),t=document.createElement('span');
+  b.textContent='💾 Lưu thay đổi';b.className='p';t.className='ttl';t.setAttribute('role','status');
+  b.onclick=async()=>{
+    if(!currentUser){baoLuu('⚠️ Chưa đăng nhập');return}
+    clearTimeout(henCfg);b.disabled=true;
+    const cham=setTimeout(()=>{baoLuu('⚠️ Mạng chậm, chưa lưu xong');b.disabled=false},8000);
+    campaignData[cur]=data;writeCache('camp_'+cur,data);writeCache('pend_'+cur,1);
+    const a=await persistCampaign(cur),c=await persistConfig();
+    clearTimeout(cham);b.disabled=false;
+    if(a&&c){const d=new Date();baoLuu('✅ Đã lưu lúc '+d.toLocaleTimeString('vi-VN'));soDoi=0;veLuu()}else baoLuu('⚠️ Chưa lưu được, hãy thử lại');
+  };
+  h.append(b,t);$(id).prepend(h);
 }
 </script></body></html>
