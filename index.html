@@ -814,7 +814,7 @@ function suaND(td,r){
   nut.style.cssText='align-self:flex-end;margin-bottom:.3rem;padding:.2rem .9rem;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid #f8cbdc;font-size:13px';
   dau.before(nut);
   let an=false;try{an=localStorage.getItem('anCongCu')==='1'}catch(e){}
-  const dat=()=>{dau.hidden=an;nut.textContent=an?'▼ Mở công cụ':'▲ Thu gọn công cụ'};
+  const dat=()=>{dau.hidden=an;nut.textContent=an?'▼':'▲';nut.title=an?'Mở công cụ':'Thu gọn công cụ';nut.setAttribute('aria-label',nut.title)};
   nut.onclick=()=>{an=!an;if(an&&mode)setMode('');try{localStorage.setItem('anCongCu',an?'1':'0')}catch(e){}dat()};
   dat();
 }
@@ -1032,40 +1032,67 @@ main>.row{flex:none;margin:0 0 .4rem}`;
   const xuatCu=nutAnh.onclick;
   nutAnh.onclick=()=>{
     if(cheDo()!=='thu') return xuatCu();
-    const xem=$('thanh').nextElementSibling;xem.className='row';xem.oninput=null;
-    xem.innerHTML='<label>Xuất dạng <select id="tdang"><option value="png">Nhiều ảnh</option><option value="pdf">1 file PDF</option></select></label><label>Tiêu đề trang đầu <input id="ttd" style="width:20rem"></label><button class="p" id="tok">Xác nhận xuất</button><button id="thuy">Hủy</button>';
-    $('thuy').onclick=()=>{xem.textContent=''};
-    $('tok').onclick=async()=>{$('tok').disabled=true;await xuatThu($('tdang').value==='pdf',$('ttd').value.trim());xem.textContent=''};
+    const max=bt.querySelectorAll('tbody tr:not(.d) td.k0').length,xem=$('thanh').nextElementSibling;
+    if(!max){$('msg').textContent='Chưa có hàng nào để xuất.';return}
+    xem.className='row';xem.style.alignItems='center';
+    xem.innerHTML='<b>Cột:</b>'+[...bt.tHead.rows[0].cells].map((th,j)=>getComputedStyle(th).display==='none'?'':`<label><input type="checkbox" data-cot="${j}" checked> ${th.textContent.replace(/</g,'&lt;')}</label>`).join('')
+      +`<label>Từ STT <input id="tu" type="number" min="1" max="${max}" value="1" style="width:5rem"></label><label>đến <input id="den" type="number" min="1" max="${max}" value="${max}" style="width:5rem"></label><label>Dòng tổng tiền <select id="tong"><option value="anh">Tổng các giao dịch trong ảnh</option><option value="het">Tổng toàn bộ giao dịch</option></select></label><label>Xuất dạng <select id="dang"><option value="png">Nhiều ảnh</option><option value="pdf">1 file PDF</option></select></label><label>Tiêu đề trang đầu <input id="tieude" placeholder="Gõ tiêu đề (có thể để trống)" style="width:20rem"></label><button class="p" id="tiep">Tiếp tục</button><button id="thoi">Hủy</button>`;
+    const dong=()=>{xem.textContent=''};
+    $('thoi').onclick=dong;
+    xem.oninput=()=>{const b=$('tiep');if(b){b.textContent='Tiếp tục';b.dataset.ok=''}};
+    $('tiep').onclick=async()=>{
+      const b=$('tiep'),cols=[...xem.querySelectorAll('[data-cot]:checked')].map(i=>+i.dataset.cot);
+      const tu=parseInt($('tu').value),den=parseInt($('den').value);
+      if(!cols.length||!(tu>=1&&den>=tu&&tu<=max)){$('msg').textContent='Hãy chọn ít nhất 1 cột và khoảng STT hợp lệ.';return}
+      const xuat=b.dataset.ok==='1',pdf=$('dang').value==='pdf';
+      b.disabled=true;
+      const so=await xuatThu(cols,tu,den,xuat);
+      b.disabled=false;
+      if(xuat) dong();
+      else{b.dataset.ok='1';b.textContent=pdf?`Xác nhận xuất PDF (${so} trang)`:`Xác nhận xuất ${so} ảnh`}
+    };
   };
-  async function xuatThu(laPdf,tieuDe){
+  async function xuatThu(cot,tu,den,xuat){
     await document.fonts.ready;
+    const laPdf=$('dang').value==='pdf',tieuDe=$('tieude').value.trim(),kieuTong=$('tong').value;
     const W=1654,H=2339,le=30,RONG=1200,tl=(W-2*le)/RONG;
-    const an=(kieu.cot?.thu?.an)||{},cot=COT.thu.map((_,j)=>j).filter(j=>!an[j]);
-    if(!cot.length||!bt.tBodies[0].rows.length) return;
+    const web=[...bt.tHead.rows[0].cells].map(th=>th.getBoundingClientRect().width);
+    const tongWeb=cot.reduce((a,j)=>a+web[j],0);
     const nhom=[];
-    for(const tr of bt.tBodies[0].rows){if(tr.dataset.dau||!nhom.length) nhom.push([tr]); else nhom.at(-1).push(tr)}
+    for(const tr of bt.tBodies[0].rows){
+      if(tr.className==='d') continue;
+      if(tr.dataset.dau) nhom.push([tr]); else nhom.at(-1).push(tr);
+    }
+    const chon=nhom.filter(g=>{const s=parseInt(g[0].querySelector('.k0').textContent);return s>=tu&&s<=den});
+    const tong=kieuTong==='het'?tinh().ds.reduce((a,o)=>a+o.nhan,0):chon.reduce((a,g)=>a+Number(g[0].querySelector('.k3').textContent.replace(/\./g,'')),0);
     const tam=document.createElement('div');tam.className='wrap';
     tam.style.cssText=`position:absolute;left:-99999px;top:0;width:${RONG}px;overflow:visible;max-height:none`;
-    const b=bt.cloneNode(false);b.style.cssText=`width:${RONG}px;min-width:0`;
-    const dung=ds=>{
+    const b=bt.cloneNode(false);b.style.cssText=`width:${RONG}px;min-width:0;table-layout:fixed`;
+    const dung=(ds,cuoi)=>{
       b.textContent='';
-      const hd=b.createTHead().insertRow(),w=kieu.thu?.w;
-      for(const j of cot){const th=bt.tHead.rows[0].cells[j].cloneNode(true);if(w) th.style.width=w[j]*RONG/cot.reduce((a,i)=>a+w[i],0)+'px';hd.append(th)}
+      const hd=b.createTHead().insertRow();
+      for(const j of cot){const th=bt.tHead.rows[0].cells[j].cloneNode(true);th.style.cssText=`width:${web[j]*RONG/tongWeb}px;position:static`;hd.append(th)}
       const than=b.createTBody();
-      return ds.map(g=>g.map(tr=>{const m=tr.cloneNode(true);for(const c of [...m.cells]) if(an[+c.className.slice(1)]) c.remove();than.append(m);return m}));
+      const rows=ds.map(g=>g.map(tr=>{const m=tr.cloneNode(true);for(const c of [...m.cells]) if(!cot.includes(+c.className.slice(1))) c.remove();than.append(m);return m}));
+      if(cuoi){const tr=than.insertRow();tr.className='d';const td=tr.insertCell();td.colSpan=cot.length;td.textContent='Tổng tiền thu được: '+tien(tong);td.style.cssText='text-align:center;font-weight:700'}
+      for(const td of b.querySelectorAll('tbody td')) td.style.overflowWrap='anywhere';
+      return rows;
     };
     tam.append(b);document.body.append(tam);
-    const cao=tr=>tr.getBoundingClientRect().height,rows=dung(nhom);
-    const phong=(px,d)=>`${d} ${px}px ${getComputedStyle(bt).fontFamily}`,coTD=(parseFloat(getComputedStyle(bt).fontSize)+3)*tl,caoTD=tieuDe?coTD*1.35+20:0;
-    const trang=[[]];let h=cao(b.tHead.rows[0])+caoTD/tl;
+    const cao=tr=>tr.getBoundingClientRect().height,rows=dung(chon);
+    const coTD=(parseFloat(getComputedStyle(bt).fontSize)+3)*tl,caoTD=tieuDe?coTD*1.35+20:0;
+    const phong=(px,d)=>`${d} ${px}px ${getComputedStyle(bt).fontFamily}`;
+    const dau=cao(b.tHead.rows[0]),TOI=(H-2*le)/tl,trang=[[]];let h=dau+caoTD/tl;
     rows.forEach((g,i)=>{
       const them=g.reduce((a,tr)=>a+cao(tr),0);
-      if(trang.at(-1).length&&h+them>(H-2*le)/tl){trang.push([]);h=cao(b.tHead.rows[0])}
-      trang.at(-1).push(nhom[i]);h+=them;
+      if(trang.at(-1).length&&h+them>TOI){trang.push([]);h=dau}
+      trang.at(-1).push(chon[i]);h+=them;
     });
+    if(h+dau>TOI&&trang.at(-1).length>1) trang.push([trang.at(-1).pop()]);
+    if(!xuat){tam.remove();return trang.length}
     const anhs=[];
     for(let i=0;i<trang.length;i++){
-      dung(trang[i]);
+      dung(trang[i],i===trang.length-1);
       const cv=document.createElement('canvas');cv.width=W;cv.height=H;
       const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='middle';
       const goc=b.getBoundingClientRect(),tren=le+(i?0:caoTD),ti=Math.min(tl,(H-le-tren)/goc.height);
@@ -1077,9 +1104,9 @@ main>.row{flex:none;margin:0 0 .4rem}`;
         g.strokeStyle=document.documentElement.style.getPropertyValue('--ke')||'#7f9bb8';g.strokeRect(x,y,o.width,o.height);
         g.font=phong(parseFloat(st.fontSize),st.fontWeight);g.fillStyle=trong?'#1d2f45':st.color;
         const rong=o.width-12,dong=[''];
-        for(const tu of c.textContent.trim().split(/\s+/)){
-          const thu=(dong.at(-1)+' '+tu).trim();
-          if(dong.at(-1)&&g.measureText(thu).width>rong+1) dong.push(tu); else dong[dong.length-1]=thu;
+        for(const tu_ of c.textContent.trim().split(/\s+/)){
+          const thu=(dong.at(-1)+' '+tu_).trim();
+          if(dong.at(-1)&&g.measureText(thu).width>rong+1) dong.push(tu_); else dong[dong.length-1]=thu;
         }
         const can=c.tagName==='TH'||st.textAlign==='center'?'center':st.textAlign==='right'?'right':'left';g.textAlign=can;
         const cd_=parseFloat(st.fontSize)*1.35;
@@ -1091,6 +1118,7 @@ main>.row{flex:none;margin:0 0 .4rem}`;
     }
     if(laPdf) taiVe(taoPdf(anhs,W,H),'.pdf');
     tam.remove();$('msg').textContent=`Đã xuất ${trang.length} trang.`;
+    return trang.length;
   }
   $('kieuht').value=kieu.icon?'1':'';
   $('kieuht').onchange=()=>{kieu.icon=!!$('kieuht').value;style();veThu()};
@@ -1188,5 +1216,9 @@ for(const id of ['p-sua','p-dd','p-mau']){
       if(s_.id==='col'&&sel!==s_){sel=s_;ve();menu.hidden=false;const r=s_.getBoundingClientRect();menu.style.left=r.left+'px';menu.style.top=r.bottom+'px'}
     }
   });
+}
+{
+  const n=[...$('thanh').querySelectorAll('button')].find(b=>b.textContent==='Xuất ảnh');
+  n.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';n.title='Xuất ảnh / PDF';n.setAttribute('aria-label',n.title);
 }
 </script></body></html>
