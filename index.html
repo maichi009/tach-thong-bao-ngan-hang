@@ -355,7 +355,8 @@ function paint(){
 for(const i of pickers) i.oninput=()=>{mau[i.dataset.v]=i.value;paint();scheduleSave(true)};
 $('mau0').onclick=()=>{mau={};paint();scheduleSave(true)};
 
-const cots=()=>$('col').value===''?['0','1','2','3','4','5']:[$('col').value];
+const cotChon=new Set();
+const cots=()=>cotChon.size?[...cotChon]:['0','1','2','3','4','5'];
 function style(){
   let css=`.wrap table{font-family:${kieu.font},system-ui,sans-serif;font-size:${kieu.size}px}.wrap th,.wrap td{padding:.5em .6em}`;
   for(const c in (kieu.al||{})) css+=`#bang td.c${c}{text-align:${kieu.al[c]}}`;
@@ -1009,6 +1010,7 @@ main>.row{flex:none;margin:0 0 .4rem}`;
     veThu();veCot();veChonCot();
   }
   function veChonCot(){
+    cotChon.clear();
     const m=cheDo();
     $('col').replaceChildren(new Option('Cả bảng',''),...COT[m].map((t,j)=>new Option('Cột '+(kieu.cot?.[m]?.ten?.[j]||t),j)));
   }
@@ -1092,7 +1094,7 @@ main>.row{flex:none;margin:0 0 .4rem}`;
   }
   $('kieuht').value=kieu.icon?'1':'';
   $('kieuht').onchange=()=>{kieu.icon=!!$('kieuht').value;style();veThu()};
-  const chonCot=()=>$('col').value===''?COT.thu.map((_,j)=>j):[+$('col').value];
+  const chonCot=()=>cotChon.size?[...cotChon].map(Number):COT.thu.map((_,j)=>j);
   const doiThu=f=>{f(kieu.thu||={al:{},b:{}});style();apCot()};
   const theoCheDo=(nut,f)=>{const cu=nut.onclick;nut.onclick=e=>cheDo()==='thu'?doiThu(f):cu.call(nut,e)};
   for(const n of document.querySelectorAll('[data-al]')) theoCheDo(n,k=>{for(const j of chonCot())k.al[j]=n.dataset.al});
@@ -1130,5 +1132,61 @@ for(const id of ['p-sua','p-dd','p-mau']){
     if(a&&c){const d=new Date();baoLuu('✅ Đã lưu lúc '+d.toLocaleTimeString('vi-VN'));soDoi=0;veLuu()}else baoLuu('⚠️ Chưa lưu được, hãy thử lại');
   };
   h.append(b,t);$(id).prepend(h);
+}
+{
+  // di chuột vào ô lựa chọn là tự hiện danh sách
+  const menu=document.createElement('div');menu.id='menuchon';menu.hidden=true;document.body.append(menu);
+  const st=document.createElement('style');
+  st.textContent='#menuchon{position:fixed;z-index:100;max-height:60vh;overflow:auto;background:var(--card);color:var(--ink);border:2px solid #f8cbdc;border-radius:14px;padding:.3rem;box-shadow:0 8px 24px rgba(90,120,170,.25);font-size:14px}#menuchon>*{display:flex;gap:.5rem;align-items:center;padding:.35rem .8rem;border-radius:10px;cursor:pointer;white-space:nowrap}#menuchon>*:hover,#menuchon>.on{background:#dcecfb}';
+  document.head.append(st);
+  let sel=null,hen;
+  const dong=()=>{menu.hidden=true;sel=null};
+  const henDong=()=>{clearTimeout(hen);hen=setTimeout(dong,250)};
+  const nhanCot=()=>{const o=$('col').options[0];if(o)o.textContent=cotChon.size?`Đã chọn ${cotChon.size} cột`:'Cả bảng';$('col').value=''};
+  function ve(){
+    const nhieu=sel.id==='col';
+    menu.replaceChildren(...[...sel.options].map(o=>{
+      const d=document.createElement(nhieu?'label':'div');
+      if(nhieu){
+        const ck=document.createElement('input');ck.type='checkbox';
+        ck.checked=o.value===''?!cotChon.size:cotChon.has(o.value);
+        ck.onchange=()=>{
+          if(o.value==='') cotChon.clear(); else if(ck.checked) cotChon.add(o.value); else cotChon.delete(o.value);
+          nhanCot();ve();
+        };
+        d.append(ck,o.value===''?'Cả bảng':o.textContent);
+      }else{
+        d.textContent=o.textContent;if(o.value===sel.value)d.className='on';
+        d.onclick=()=>{
+          const s_=sel;s_.value=o.value;dong();
+          s_.dispatchEvent(new Event('input',{bubbles:true}));s_.dispatchEvent(new Event('change',{bubbles:true}));
+        };
+      }
+      return d;
+    }));
+  }
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse') return;
+    if(menu.contains(e.target)){clearTimeout(hen);return}
+    const s_=e.target.closest?.('select');
+    if(!s_){if(sel)henDong();return}
+    clearTimeout(hen);
+    if(s_===sel) return;
+    sel=s_;if(s_.id==='locngay') s_.dispatchEvent(new Event('focus'));
+    ve();menu.hidden=false;
+    const r=s_.getBoundingClientRect(),m=menu.getBoundingClientRect();
+    menu.style.left=Math.max(4,Math.min(r.left,innerWidth-m.width-4))+'px';
+    menu.style.top=(r.bottom+m.height>innerHeight&&r.top>m.height?r.top-m.height:r.bottom)+'px';
+    menu.style.minWidth=r.width+'px';
+  });
+  document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!e.target.closest?.('select'))dong()});
+  // cột: bấm bằng chuột hay chạm đều mở danh sách tích chọn
+  document.addEventListener('mousedown',e=>{
+    const s_=e.target.closest?.('select');if(!s_) return;
+    if(s_===sel||s_.id==='col'){
+      e.preventDefault();
+      if(s_.id==='col'&&sel!==s_){sel=s_;ve();menu.hidden=false;const r=s_.getBoundingClientRect();menu.style.left=r.left+'px';menu.style.top=r.bottom+'px'}
+    }
+  });
 }
 </script></body></html>
